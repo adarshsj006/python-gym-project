@@ -1,0 +1,213 @@
+
+{% extends 'user/user_base.html' %}
+{% load static %}
+{% block content %}
+
+
+<style>
+    .exercises-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .exercises-table th {
+        background: #2563eb;
+        color: white;
+        font-family: 'Oswald', sans-serif;
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+        padding: 1rem;
+        text-align: left;
+    }
+
+    .exercises-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+        color: #1f2937;
+        font-size: 0.95rem;
+    }
+
+    .exercises-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .exercises-table tr:hover {
+        background: #f9fafb;
+    }
+
+    /* Badge Styles */
+    .badge {
+        display: inline-block;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .badge-sets {
+        background: #e0f2fe;
+        color: #0369a1;
+        border: 1px solid #7dd3fc;
+    }
+
+    .badge-reps {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #86efac;
+    }
+
+    .badge-rest {
+        background: #f3e8ff;
+        color: #6b21a8;
+        border: 1px solid #d8b4fe;
+    }
+
+    /* Complete Button */
+    .complete-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: #2563eb;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .complete-btn:hover {
+        background: #1d4ed8;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .complete-btn i {
+        font-size: 0.9rem;
+    }
+
+    /* Completed Status */
+    .completed-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: #dcfce7;
+        color: #166534;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        border: 1px solid #86efac;
+    }
+
+    .completed-status i {
+        color: #22c55e;
+        font-size: 1rem;
+    }
+
+    /* Exercise Name */
+    .exercise-name {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        color: #1f2937;
+    }
+
+    .exercise-name i {
+        color: #2563eb;
+        font-size: 1rem;
+    }
+
+    /* Container */
+    .table-container {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        margin: 1.5rem 0;
+    }
+
+    .table-title {
+        font-family: 'Oswald', sans-serif;
+        font-size: 1.3rem;
+        color: #1f2937;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .table-title i {
+        color: #2563eb;
+    }
+</style>
+
+<div class="table-container">
+    <h3 class="table-title">
+        <i class="fas fa-dumbbell"></i>
+        Today's Exercises
+    </h3>
+
+    <table class="exercises-table">
+        <thead>
+            <tr>
+                <th>Exercise</th>
+                <th>Sets</th>
+                <th>Reps</th>
+                <th>Rest</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ex in exercises %}
+            <tr>
+                <td>
+                    <div class="exercise-name">
+                        <i class="fas fa-circle"></i>
+                        {{ ex.exercise.name }}
+                    </div>
+                </td>
+                <td>
+                    <span class="badge badge-sets">
+                        <i class="fas fa-layer-group"></i> {{ ex.sets }} sets
+                    </span>
+                </td>
+                <td>
+                    <span class="badge badge-reps">
+                        <i class="fas fa-redo-alt"></i> {{ ex.reps }} reps
+                    </span>
+                </td>
+                <td>
+                    <span class="badge badge-rest">
+                        <i class="fas fa-hourglass-half"></i> {{ ex.rest_time }} sec
+                    </span>
+                </td>
+                <td>
+                    {% if ex.id in completed_exercises %}
+                    <span class="completed-status">
+                        <i class="fas fa-check-circle"></i>
+                        Completed ✓
+                    </span>
+                    {% else %}
+                    <a href="{% url 'log_workout_sets' ex.id %}" class="complete-btn">
+                        <i class="fas fa-play"></i>
+                        Complete Workout
+                    </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

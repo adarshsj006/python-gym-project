@@ -1,0 +1,15 @@
+{% extends 'login.html' %}
+{% block content %}
+
+<!-- Bootstrap Buttons -->
+<a href="{% url 'trainer_register' %}" class="btn btn-primary me-2">
+    Trainer Register
+</a>
+
+<a href="{% url 'user_register' %}" class="btn btn-success">
+    User Register
+</a>
+
+
+
+{% endblock %}

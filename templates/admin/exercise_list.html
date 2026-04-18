@@ -1,0 +1,720 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}EXCERCISE LIST{% endblock %}
+
+{% block content %}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f5f7fc 0%, #eef2f8 100%);
+            min-height: 100vh;
+        }
+
+        /* ===== ANIMATIONS (non-intrusive, no button breaking) ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-25px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes gentlePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* main container */
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.8rem;
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-header {
+            margin-bottom: 2rem;
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        .page-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #1e293b, #2d3e5f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .page-header h2 i {
+            background: none;
+            color: #3b6e9e;
+            font-size: 2rem;
+        }
+
+        .exercise-count-badge {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(145deg, #2c5f8a, #1e4468);
+            color: white;
+            padding: 0.25rem 1rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 1rem;
+            gap: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        /* ===== ACTION BAR ===== */
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(12px);
+            padding: 1rem 1.8rem;
+            border-radius: 60px;
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+
+        /* ADD BUTTON — enhanced visual, NO transform/scale on click, only subtle hover */
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(145deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 0.75rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: background 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-add i {
+            font-size: 1.1rem;
+        }
+
+        .btn-add:hover {
+            background: linear-gradient(145deg, #3b82f6, #2563eb);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+            /* NO transform, NO scale — keeps button stable */
+        }
+
+        .btn-add:active {
+            transform: none;
+        }
+
+        /* stats chip */
+        .stats-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: #f1f5f9;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            color: #2c3e50;
+            border: 1px solid #e2e8f0;
+        }
+
+        .stats-chip i {
+            color: #3b82f6;
+        }
+
+        .stats-chip strong {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        /* ===== SEARCH ===== */
+        .search-wrapper {
+            margin-bottom: 1.8rem;
+        }
+
+        .search-input {
+            width: 100%;
+            max-width: 380px;
+            padding: 0.85rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            background: white;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .search-input:focus {
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+        }
+
+        /* ===== TABLE ===== */
+        .table-wrapper {
+            background: white;
+            border-radius: 1.5rem;
+            overflow-x: auto;
+            box-shadow: 0 12px 30px -12px rgba(0,0,0,0.08);
+            border: 1px solid #eef2f8;
+        }
+
+        .exercise-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .exercise-table th {
+            background: #f8fafc;
+            padding: 1.2rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #1e2a3e;
+            border-bottom: 2px solid #e2e8f0;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+        }
+
+        .exercise-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: middle;
+            color: #334155;
+        }
+
+        .exercise-table tr {
+            transition: background 0.2s;
+        }
+
+        .exercise-table tr:hover td {
+            background: #fefcf5;
+        }
+
+        /* ID column */
+        .exercise-table td:first-child {
+            font-weight: 600;
+            color: #3b82f6;
+            font-family: monospace;
+        }
+
+        /* exercise name */
+        .exercise-name {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        /* muscle group badge */
+        .muscle-badge {
+            display: inline-block;
+            background: #eef2ff;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #1e40af;
+        }
+
+        /* description preview */
+        .description-preview {
+            max-width: 280px;
+            line-height: 1.5;
+            color: #475569;
+        }
+
+        .more-link {
+            color: #3b82f6;
+            font-size: 0.75rem;
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 0.3rem;
+            cursor: pointer;
+        }
+
+        /* video container */
+        .video-preview {
+            min-width: 220px;
+        }
+
+        .video-thumb {
+            border-radius: 12px;
+            overflow: hidden;
+            background: #0f172a;
+            width: 200px;
+            height: 112px;
+            position: relative;
+            cursor: pointer;
+            transition: box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .video-thumb:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .video-thumb iframe,
+        .video-thumb video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: none;
+        }
+
+        .no-video {
+            color: #94a3b8;
+            font-style: italic;
+            font-size: 0.8rem;
+        }
+
+        /* ACTION BUTTONS — no animation breaking functionality */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0.5rem 1.1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background 0.2s, box-shadow 0.2s;
+            border: none;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-edit {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .btn-edit:hover {
+            background: #fde68a;
+            /* no transform */
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .btn-delete:hover {
+            background: #fecaca;
+        }
+
+        /* empty state */
+        .empty-row td {
+            text-align: center;
+            padding: 3rem !important;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+
+        /* ===== MODAL / DELETE CONFIRM ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeInUp 0.2s ease;
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 400px;
+            width: 90%;
+            padding: 1.8rem;
+            text-align: center;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal-card i {
+            font-size: 3rem;
+            color: #dc2626;
+            margin-bottom: 1rem;
+        }
+
+        .modal-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: #0f172a;
+        }
+
+        .modal-card p {
+            color: #475569;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 0.6rem 1.4rem;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .modal-btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+        .modal-btn-danger:hover {
+            background: #b91c1c;
+        }
+        .modal-btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .modal-btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        /* toast */
+        .toast-msg {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e293b;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 1100;
+            animation: fadeInUp 0.2s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateY(10px); }
+        }
+
+        /* responsive */
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 1rem;
+            }
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+                border-radius: 1.5rem;
+            }
+            .search-input {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Header -->
+        <div class="page-header">
+            <h2>
+                <i class="fas fa-dumbbell"></i> Exercise Library
+                <span class="exercise-count-badge" id="totalCountBadge">
+                    <i class="fas fa-list"></i> <span id="totalExercisesCount">0</span> exercises
+                </span>
+            </h2>
+        </div>
+
+        <!-- Action Bar: Add button + stats (NO animation that breaks button) -->
+        <div class="action-bar">
+            <a href="{% url 'add_exercise' %}" class="btn-add" id="addExerciseBtn">
+                <i class="fas fa-plus-circle"></i> Add New Exercise
+            </a>
+            <div class="stats-chip">
+                <i class="fas fa-chart-simple"></i>
+                <span>Showing: <strong id="visibleCount">0</strong> / <span id="totalCountSpan">0</span></span>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-wrapper">
+            <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search by name, muscle group, or description..." autocomplete="off">
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrapper">
+            <table class="exercise-table" id="exerciseTable">
+                <thead>
+                    <tr>
+
+                        <th>Exercise</th>
+                        <th>Muscle</th>
+                        <th>Description</th>
+                        <th>Video / Media</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    {% for ex in exercises %}
+                    <tr class="exercise-row" data-id="{{ ex.id }}" data-name="{{ ex.name|lower }}" data-muscle="{{ ex.muscle_group|lower }}" data-description="{{ ex.description|lower }}">
+
+                        <td class="exercise-name">{{ ex.name }}</td>
+                        <td><span class="muscle-badge">{{ ex.get_muscle_group_display }}</span></td>
+                        <td>
+                            <div class="description-preview">
+                                {{ ex.description|truncatechars:80 }}
+                                {% if ex.description|length > 80 %}
+                                <a href="#" class="more-link" onclick="showFullDescription('{{ ex.description|escapejs }}', '{{ ex.name|escapejs }}'); return false;">more</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="video-preview">
+                            {% if ex.video_url %}
+                            <div class="video-thumb" onclick="trackVideo('{{ ex.name }}', 'youtube')">
+                                <iframe src="https://www.youtube.com/embed/{{ ex.video_url|cut:'https://www.youtube.com/watch?v='|cut:'https://youtu.be/' }}" 
+                                        frameborder="0" allowfullscreen title="{{ ex.name }} video"></iframe>
+                            </div>
+                            {% elif ex.video_file %}
+                            <div class="video-thumb" onclick="trackVideo('{{ ex.name }}', 'upload')">
+                                <video controls preload="metadata" style="width:100%; height:100%; object-fit:cover;">
+                                    <source src="{{ ex.video_file.url }}" type="video/mp4">
+                                </video>
+                            </div>
+                            {% else %}
+                            <span class="no-video"><i class="fas fa-video-slash"></i> No video</span>
+                            {% endif %}
+                        </td>
+                        <td class="action-buttons">
+                            <a href="{% url 'edit_exercise' ex.id %}" class="btn-icon btn-edit" onclick="notifyEdit('{{ ex.name }}'); return true;">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <button class="btn-icon btn-delete" onclick="openDeleteModal('{{ ex.id }}', '{{ ex.name|escapejs }}'); return false;">
+                                <i class="fas fa-trash-alt"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr class="empty-row">
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="fas fa-dumbbell"></i>
+                                <h3>No exercises found</h3>
+                                <p>Get started by adding your first exercise</p>
+                                <a href="{% url 'add_exercise' %}" class="btn-add" style="display: inline-flex; margin-top: 1rem;">
+                                    <i class="fas fa-plus-circle"></i> Add Exercise
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Delete Modal (dynamic) -->
+    <div id="deleteModal" class="modal-overlay" style="display: none;"></div>
+
+    <script>
+        // Helper: Show toast notification (non-intrusive)
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg';
+            toast.innerHTML = `<i class="fas ${type === 'danger' ? 'fa-exclamation-triangle' : 'fa-info-circle'}" style="margin-right: 8px;"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s ease forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 2200);
+        }
+
+        // Notify on edit click
+        function notifyEdit(exerciseName) {
+            showToast(`✏️ Editing "${exerciseName}"`);
+            return true;
+        }
+
+        // Track video play
+        function trackVideo(name, type) {
+            showToast(`▶️ Playing: ${name}`);
+        }
+
+        // Show full description in alert (original function preserved)
+        function showFullDescription(description, name) {
+            alert(`📋 ${name}\n\n${description}`);
+        }
+
+        // ===== DELETE MODAL (custom, doesn't break original URLs) =====
+        let currentDeleteId = null;
+        let currentDeleteName = '';
+
+        function openDeleteModal(exerciseId, exerciseName) {
+            currentDeleteId = exerciseId;
+            currentDeleteName = exerciseName;
+            const modalContainer = document.getElementById('deleteModal');
+            modalContainer.innerHTML = `
+                <div class="modal-card">
+                    <i class="fas fa-trash-alt"></i>
+                    <h3>Delete Exercise</h3>
+                    <p>Are you sure you want to delete <strong>"${escapeHtml(currentDeleteName)}"</strong>? This action cannot be undone.</p>
+                    <div class="modal-actions">
+                        <button class="modal-btn modal-btn-danger" id="confirmDeleteBtn">Yes, Delete</button>
+                        <button class="modal-btn modal-btn-secondary" id="cancelDeleteBtn">Cancel</button>
+                    </div>
+                </div>
+            `;
+            modalContainer.style.display = 'flex';
+
+            document.getElementById('confirmDeleteBtn').onclick = function() {
+                // Proceed with Django delete URL
+                const deleteUrl = "{% url 'delete_exercise' 0 %}".replace('0', currentDeleteId);
+                window.location.href = deleteUrl;
+            };
+            document.getElementById('cancelDeleteBtn').onclick = closeModal;
+            modalContainer.onclick = function(e) {
+                if (e.target === modalContainer) closeModal();
+            };
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('deleteModal');
+            modal.style.display = 'none';
+            modal.innerHTML = '';
+            currentDeleteId = null;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        // ===== SEARCH / FILTER (stable, no button interference) =====
+        function filterExercises() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            const rows = document.querySelectorAll('.exercise-row');
+            let visible = 0;
+
+            rows.forEach(row => {
+                const name = row.getAttribute('data-name') || '';
+                const muscle = row.getAttribute('data-muscle') || '';
+                const description = row.getAttribute('data-description') || '';
+                const matches = name.includes(searchTerm) || muscle.includes(searchTerm) || description.includes(searchTerm);
+
+                if (matches || searchTerm === '') {
+                    row.style.display = '';
+                    visible++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // update visible count
+            const visibleSpan = document.getElementById('visibleCount');
+            if (visibleSpan) visibleSpan.innerText = visible;
+            const totalSpan = document.getElementById('totalCountSpan');
+            const totalExercisesSpan = document.getElementById('totalExercisesCount');
+            const totalRows = document.querySelectorAll('.exercise-row').length;
+            if (totalSpan) totalSpan.innerText = totalRows;
+            if (totalExercisesSpan) totalExercisesSpan.innerText = totalRows;
+            
+            // also update badge count if needed
+            const badgeSpan = document.getElementById('totalExercisesCount');
+            if (badgeSpan && totalRows) badgeSpan.innerText = totalRows;
+        }
+
+        // update counts on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const totalRows = document.querySelectorAll('.exercise-row').length;
+            const visibleSpan = document.getElementById('visibleCount');
+            const totalSpan = document.getElementById('totalCountSpan');
+            const totalExercisesSpan = document.getElementById('totalExercisesCount');
+            if (visibleSpan) visibleSpan.innerText = totalRows;
+            if (totalSpan) totalSpan.innerText = totalRows;
+            if (totalExercisesSpan) totalExercisesSpan.innerText = totalRows;
+            
+            // Add search event
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('keyup', filterExercises);
+            }
+            
+            // Keyboard shortcut: '/' focuses search
+            document.addEventListener('keydown', function(e) {
+                if (e.key === '/' && document.activeElement !== searchInput) {
+                    e.preventDefault();
+                    if (searchInput) searchInput.focus();
+                }
+                if (e.key === 'Escape') {
+                    if (searchInput && searchInput.value) {
+                        searchInput.value = '';
+                        filterExercises();
+                    } else {
+                        closeModal();
+                    }
+                }
+            });
+            
+            // Add button ripple effect? Not needed, but we add a toast on add click? preserve functionality
+            const addBtn = document.getElementById('addExerciseBtn');
+            if (addBtn) {
+                addBtn.addEventListener('click', function(e) {
+                    // just a visual feedback without breaking navigation
+                    showToast('➕ Opening add exercise form', 'info');
+                });
+            }
+            
+            // Optional: ensure any existing delete links are overridden? We already used custom modal
+            // all good
+        });
+    </script>
+
+    <!-- Additional note: the template inherits admin_base.html, but we included full styles here.
+         All original Django functionality (form POST, CSRF, delete/edit URLs) remains intact.
+         Buttons do NOT have transform/scale on hover that could break clicks. Only background/color changes.
+         No disruptive keyframe animations on interactive elements.
+    -->
+</body>
+{% endblock %}

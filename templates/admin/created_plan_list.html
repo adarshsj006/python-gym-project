@@ -1,0 +1,1655 @@
+{% extends "admin/admin_base.html" %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --success-gradient: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        --warning-gradient: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        --danger-gradient: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        --info-gradient: linear-gradient(135deg, #17a2b8 0%, #0dcaf0 100%);
+    }
+
+    .admin-plan-container {
+        padding: 30px;
+        background: #f8f9fa;
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Header Section */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 20px;
+        animation: slideDown 0.6s ease-out;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .page-header h2 {
+        font-size: 32px;
+        font-weight: 700;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .page-header h2 i {
+        background: var(--primary-gradient);
+        padding: 12px;
+        border-radius: 12px;
+        color: white;
+        font-size: 24px;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    .stats {
+        display: flex;
+        gap: 20px;
+        background: white;
+        padding: 15px 25px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #667eea;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .quick-action-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .quick-action-card:hover {
+        border-color: #667eea;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+    }
+
+    .quick-action-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #667eea;
+        font-size: 20px;
+    }
+
+    .quick-action-content h4 {
+        font-size: 16px;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .quick-action-content p {
+        font-size: 12px;
+        color: #666;
+    }
+
+    /* Search and Filter Bar */
+    .filter-bar {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 30px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        align-items: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-box {
+        flex: 1;
+        min-width: 250px;
+        position: relative;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #667eea;
+    }
+
+    .search-box input {
+        width: 100%;
+        padding: 12px 15px 12px 45px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .search-box input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    .filter-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .filter-select {
+        padding: 12px 25px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: white;
+        min-width: 150px;
+    }
+
+    .filter-select:hover {
+        border-color: #667eea;
+    }
+
+    .btn {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--primary-gradient);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-outline {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+
+    .btn-outline:hover {
+        background: #667eea;
+        color: white;
+    }
+
+    .btn-danger {
+        background: var(--danger-gradient);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(220, 53, 69, 0.4);
+    }
+
+    /* View Toggle */
+    .view-toggle {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        justify-content: flex-end;
+    }
+
+    .view-btn {
+        padding: 10px 20px;
+        border: 2px solid #e0e0e0;
+        background: white;
+        color: #666;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .view-btn.active {
+        background: var(--primary-gradient);
+        color: white;
+        border-color: transparent;
+    }
+
+    .view-btn:hover {
+        border-color: #667eea;
+    }
+
+    /* Table View */
+    .table-container {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        margin-bottom: 30px;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .table-header {
+        padding: 20px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    .table-header h3 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #333;
+        font-size: 18px;
+    }
+
+    .table-header h3 i {
+        color: #667eea;
+    }
+
+    .table-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        background: var(--primary-gradient);
+        color: white;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 13px;
+        letter-spacing: 1px;
+        padding: 18px 15px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    th i {
+        margin-right: 8px;
+        font-size: 12px;
+    }
+
+    td {
+        padding: 18px 15px;
+        border-bottom: 1px solid #e0e0e0;
+        color: #333;
+        font-size: 14px;
+    }
+
+    tr {
+        transition: all 0.3s ease;
+    }
+
+    tbody tr:hover {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+        transform: scale(1.01);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Plan Badge */
+    .plan-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 15px;
+        background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+        border-radius: 50px;
+        color: #667eea;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .plan-badge i {
+        font-size: 14px;
+    }
+
+    /* Price Tag */
+    .price-tag {
+        font-size: 16px;
+        font-weight: 600;
+        color: #28a745;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .price-tag i {
+        font-size: 12px;
+        color: #999;
+    }
+
+    .free-badge {
+        font-size: 11px;
+        padding: 2px 8px;
+        background: #28a74520;
+        color: #28a745;
+        border-radius: 20px;
+        margin-left: 5px;
+    }
+
+    /* Duration Badge */
+    .duration-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        background: #e9ecef;
+        border-radius: 20px;
+        font-size: 13px;
+    }
+
+    .duration-badge i {
+        color: #667eea;
+    }
+
+    /* Warning Badge */
+    .warning-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        background: #fff3cd;
+        color: #856404;
+        border-radius: 20px;
+        font-size: 13px;
+    }
+
+    .warning-badge i {
+        color: #856404;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+
+    tr:hover .action-buttons {
+        opacity: 1;
+    }
+
+    .action-btn {
+        width: 35px;
+        height: 35px;
+        border-radius: 8px;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: white;
+        font-size: 14px;
+    }
+
+    .action-btn.edit {
+        background: var(--primary-gradient);
+    }
+
+    .action-btn.delete {
+        background: var(--danger-gradient);
+    }
+
+    .action-btn.duplicate {
+        background: var(--info-gradient);
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Card View */
+    .cards-view {
+        display: none;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .cards-view.active {
+        display: grid;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .plan-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .plan-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+    }
+
+    .card-header {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 25px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .card-header h3 {
+        font-size: 22px;
+        margin-bottom: 10px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .card-price {
+        font-size: 32px;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+    }
+
+    .card-price small {
+        font-size: 14px;
+        opacity: 0.8;
+    }
+
+    .card-body {
+        padding: 25px;
+    }
+
+    .card-description {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        font-style: italic;
+        font-size: 14px;
+    }
+
+    .card-info {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .card-info-item {
+        text-align: center;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+
+    .card-info-item i {
+        font-size: 20px;
+        color: #667eea;
+        margin-bottom: 8px;
+    }
+
+    .card-info-label {
+        font-size: 11px;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .card-info-value {
+        font-weight: 600;
+        color: #333;
+        font-size: 14px;
+        margin-top: 3px;
+    }
+
+    .card-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .card-actions .btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .empty-state i {
+        font-size: 80px;
+        color: #667eea;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        font-size: 24px;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        color: #666;
+        margin-bottom: 30px;
+    }
+
+    /* Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        backdrop-filter: blur(5px);
+    }
+
+    .modal.active {
+        display: flex;
+        animation: modalFadeIn 0.3s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        max-width: 500px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+        font-size: 22px;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .close-modal {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #666;
+        transition: all 0.3s ease;
+    }
+
+    .close-modal:hover {
+        color: #dc3545;
+        transform: rotate(90deg);
+    }
+
+    .modal-body {
+        padding: 10px 0;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .detail-box {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .detail-box i {
+        font-size: 24px;
+        color: #667eea;
+        margin-bottom: 8px;
+    }
+
+    .detail-box h4 {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 5px;
+    }
+
+    .detail-box p {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .pagination-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: white;
+        border: 2px solid #e0e0e0;
+        color: #333;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .pagination-btn:hover {
+        border-color: #667eea;
+        color: #667eea;
+    }
+
+    .pagination-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .page-numbers {
+        display: flex;
+        gap: 10px;
+    }
+
+    .page-number {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: white;
+        border: 2px solid #e0e0e0;
+        color: #333;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+    }
+
+    .page-number.active {
+        background: var(--primary-gradient);
+        color: white;
+        border-color: transparent;
+    }
+
+    .page-number:hover {
+        border-color: #667eea;
+    }
+
+    /* Toast Notification */
+    .toast {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: white;
+        border-radius: 12px;
+        padding: 15px 25px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transform: translateX(400px);
+        transition: all 0.3s ease;
+        z-index: 1000;
+        border-left: 4px solid #667eea;
+    }
+
+    .toast.show {
+        transform: translateX(0);
+    }
+
+    .toast.success {
+        border-left-color: #28a745;
+    }
+
+    .toast.error {
+        border-left-color: #dc3545;
+    }
+
+    .toast i {
+        font-size: 20px;
+    }
+
+    .toast.success i {
+        color: #28a745;
+    }
+
+    .toast.error i {
+        color: #dc3545;
+    }
+
+    /* Loading Skeleton */
+    .skeleton {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+    }
+
+    @keyframes loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .admin-plan-container {
+            padding: 15px;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .page-header h2 {
+            font-size: 24px;
+        }
+
+        .stats {
+            justify-content: space-around;
+        }
+
+        .stat-value {
+            font-size: 20px;
+        }
+
+        .filter-bar {
+            flex-direction: column;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+
+        .filter-group {
+            width: 100%;
+        }
+
+        .filter-select {
+            flex: 1;
+        }
+
+        .view-toggle {
+            justify-content: center;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            min-width: 900px;
+        }
+
+        .action-buttons {
+            opacity: 1;
+        }
+
+        .cards-view {
+            grid-template-columns: 1fr;
+        }
+
+        .quick-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Tooltip */
+    .tooltip {
+        position: absolute;
+        background: #333;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 12px;
+        pointer-events: none;
+        z-index: 1000;
+        animation: tooltipFade 0.2s ease-out;
+    }
+
+    @keyframes tooltipFade {
+        from {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="admin-plan-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <h2>
+            <i class="fas fa-crown"></i>
+            Membership Plans Management
+        </h2>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value">{{ plans|length }}</div>
+                <div class="stat-label">Total Plans</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">
+                    {% with sorted_plans=plans|dictsort:"price" %}
+                        {% if sorted_plans %}
+                            {% with max_plan=sorted_plans|last %}
+                                ${{ max_plan.price|floatformat:0 }}
+                            {% endwith %}
+                        {% else %}
+                            $0
+                        {% endif %}
+                    {% endwith %}
+                </div>
+                <div class="stat-label">Max Price</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">
+                    {% with sorted_plans=plans|dictsort:"duration_days" %}
+                        {% if sorted_plans %}
+                            {% with max_plan=sorted_plans|last %}
+                                {{ max_plan.duration_days }}d
+                            {% endwith %}
+                        {% else %}
+                            0d
+                        {% endif %}
+                    {% endwith %}
+                </div>
+                <div class="stat-label">Max Duration</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <div class="quick-action-card" onclick="location.href='{% url 'admin_create_plan' %}'">
+            <div class="quick-action-icon">
+                <i class="fas fa-plus-circle"></i>
+            </div>
+            <div class="quick-action-content">
+                <h4>Create New Plan</h4>
+                <p>Add a new membership plan</p>
+            </div>
+        </div>
+
+        <div class="quick-action-card" onclick="exportPlans()">
+            <div class="quick-action-icon">
+                <i class="fas fa-download"></i>
+            </div>
+            <div class="quick-action-content">
+                <h4>Export Plans</h4>
+                <p>Download as JSON</p>
+            </div>
+        </div>
+
+
+        <div class="quick-action-card" onclick="location.href='{% url 'membership_list' %}'">
+            <div class="quick-action-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="quick-action-content">
+                <h4>View Subscribers</h4>
+                <p>See who's subscribed</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Bar -->
+    <div class="filter-bar">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search plans by name or description..." autocomplete="off">
+        </div>
+
+        <div class="filter-group">
+            <select class="filter-select" id="priceFilter">
+                <option value="all">All Prices</option>
+                <option value="free">Free Plans</option>
+                <option value="paid">Paid Plans</option>
+                <option value="under50">Under $50</option>
+                <option value="50to100">$50 - $100</option>
+                <option value="over100">Over $100</option>
+            </select>
+
+            <select class="filter-select" id="durationFilter">
+                <option value="all">All Durations</option>
+                <option value="monthly">Monthly (≤30d)</option>
+                <option value="quarterly">Quarterly (31-90d)</option>
+                <option value="yearly">Yearly (91-365d)</option>
+                <option value="lifetime">Lifetime (>365d)</option>
+            </select>
+
+            <button class="btn btn-primary" onclick="filterPlans()">
+                <i class="fas fa-filter"></i> Apply
+            </button>
+
+            <button class="btn btn-outline" onclick="resetFilters()">
+                <i class="fas fa-undo"></i> Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- View Toggle -->
+    <div class="view-toggle">
+        <button class="view-btn active" id="tableViewBtn">
+            <i class="fas fa-table"></i> Table View
+        </button>
+        <button class="view-btn" id="cardViewBtn">
+            <i class="fas fa-th-large"></i> Card View
+        </button>
+    </div>
+
+    <!-- Table View -->
+    <div class="table-container" id="tableView">
+        <div class="table-header">
+            <h3>
+                <i class="fas fa-list"></i>
+                All Membership Plans
+            </h3>
+            <div class="table-actions">
+                <button class="btn btn-outline" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            {% if plans %}
+            <table id="plansTable">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-tag"></i> Plan Name</th>
+                        <th><i class="fas fa-align-left"></i> Description</th>
+                        <th><i class="fas fa-dollar-sign"></i> Price</th>
+                        <th><i class="fas fa-calendar-alt"></i> Duration</th>
+                        <th><i class="fas fa-exclamation-triangle"></i> Warning</th>
+                        <th><i class="fas fa-cog"></i> Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    {% for p in plans %}
+                    <tr class="plan-row" data-plan-id="{{ p.id }}">
+                        <td>
+                            <span class="plan-badge">
+                                <i class="fas fa-crown"></i>
+                                {{ p.name }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if p.description %}
+                                <span class="description-text">{{ p.description|truncatechars:50 }}</span>
+                            {% else %}
+                                <span class="text-muted"><i class="fas fa-minus"></i> No description</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="price-tag">
+                                <i class="fas fa-dollar-sign"></i>
+                                {{ p.price }}
+                                {% if p.price == 0 %}
+                                    <span class="free-badge">Free</span>
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="duration-badge">
+                                <i class="fas fa-hourglass-half"></i>
+                                {{ p.duration_days }} days
+                                {% if p.duration_days >= 365 %}
+                                    <span style="font-size: 10px; color: #667eea;">({{ p.duration_days|add:"-365" }} year)</span>
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="warning-badge">
+                                <i class="fas fa-bell"></i>
+                                {{ p.warning_days }} days before
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn edit" onclick="editPlan('{{ p.id }}')" title="Edit Plan">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn duplicate" onclick="duplicatePlan('{{ p.id }}')" title="Duplicate Plan">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                                <button class="action-btn delete" onclick="deletePlan('{{ p.id }}', '{{ p.name }}')" title="Delete Plan">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-crown"></i>
+                <h3>No Plans Yet</h3>
+                <p>Get started by creating your first membership plan</p>
+                <a href="{% url 'admin_create_plan' %}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i> Create Your First Plan
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Card View -->
+    <div class="cards-view" id="cardView">
+        {% for p in plans %}
+        <div class="plan-card" data-plan-id="{{ p.id }}">
+            <div class="card-header">
+                <h3>{{ p.name }}</h3>
+                <div class="card-price">
+                    ${{ p.price }} <small>/ {{ p.duration_days }} days</small>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if p.description %}
+                <div class="card-description">
+                    <i class="fas fa-quote-left" style="opacity: 0.5; font-size: 12px;"></i>
+                    {{ p.description|truncatechars:100 }}
+                </div>
+                {% endif %}
+
+                <div class="card-info">
+                    <div class="card-info-item">
+                        <i class="fas fa-hourglass-half"></i>
+                        <div class="card-info-label">Duration</div>
+                        <div class="card-info-value">{{ p.duration_days }}d</div>
+                    </div>
+                    <div class="card-info-item">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div class="card-info-label">Warning</div>
+                        <div class="card-info-value">{{ p.warning_days }}d</div>
+                    </div>
+                    <div class="card-info-item">
+                        <i class="fas fa-users"></i>
+                        <div class="card-info-label">Subscribers</div>
+                        <div class="card-info-value">{{ p.subscriber_count|default:0 }}</div>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <button class="btn btn-outline" onclick="editPlan('{{ p.id }}')">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="btn btn-primary" onclick="viewPlanDetails('{{ p.id }}')">
+                        <i class="fas fa-eye"></i> Details
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if plans.paginator.num_pages > 1 %}
+    <div class="pagination">
+        {% if plans.has_previous %}
+            <button class="pagination-btn" onclick="changePage({{ plans.previous_page_number }})">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+        {% else %}
+            <button class="pagination-btn" disabled>
+                <i class="fas fa-chevron-left"></i>
+            </button>
+        {% endif %}
+
+        <div class="page-numbers">
+            {% for i in plans.paginator.page_range %}
+                {% if i == plans.number %}
+                    <span class="page-number active">{{ i }}</span>
+                {% elif i > plans.number|add:'-3' and i < plans.number|add:'3' %}
+                    <span class="page-number" onclick="changePage({{ i }})">{{ i }}</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if plans.has_next %}
+            <button class="pagination-btn" onclick="changePage({{ plans.next_page_number }})">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        {% else %}
+            <button class="pagination-btn" disabled>
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Plan Details Modal -->
+<div class="modal" id="planModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-info-circle"></i> Plan Details</h3>
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- Content will be populated by JavaScript -->
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal" id="deleteModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-exclamation-triangle" style="color: #dc3545;"></i> Confirm Delete</h3>
+            <button class="close-modal" onclick="closeDeleteModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p id="deleteMessage" style="margin-bottom: 20px;">Are you sure you want to delete this plan?</p>
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button class="btn btn-outline" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+    <i class="fas" id="toastIcon"></i>
+    <span id="toastMessage"></span>
+</div>
+
+<script>
+    // Store plans data for JavaScript access
+    const plans = [
+        {% for p in plans %}
+        {
+            id: "{{ p.id }}",
+            name: "{{ p.name|escapejs }}",
+            description: "{{ p.description|escapejs }}",
+            price: {{ p.price }},
+            duration_days: {{ p.duration_days }},
+            warning_days: {{ p.warning_days }},
+            is_active: {% if p.is_active %}true{% else %}false{% endif %},
+            subscriber_count: {{ p.subscriber_count|default:0 }}
+        },
+        {% endfor %}
+    ];
+
+    // View toggle functionality
+    const tableView = document.getElementById('tableView');
+    const cardView = document.getElementById('cardView');
+    const tableViewBtn = document.getElementById('tableViewBtn');
+    const cardViewBtn = document.getElementById('cardViewBtn');
+
+    tableViewBtn.addEventListener('click', function() {
+        tableView.style.display = 'block';
+        cardView.classList.remove('active');
+        tableViewBtn.classList.add('active');
+        cardViewBtn.classList.remove('active');
+    });
+
+    cardViewBtn.addEventListener('click', function() {
+        tableView.style.display = 'none';
+        cardView.classList.add('active');
+        cardViewBtn.classList.add('active');
+        tableViewBtn.classList.remove('active');
+    });
+
+    // Search and filter functionality
+    const searchInput = document.getElementById('searchInput');
+    const tableRows = document.querySelectorAll('#tableBody tr');
+    const cards = document.querySelectorAll('.plan-card');
+
+    function filterPlans() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const priceFilter = document.getElementById('priceFilter').value;
+        const durationFilter = document.getElementById('durationFilter').value;
+
+        // Filter table rows
+        tableRows.forEach((row, index) => {
+            const plan = plans[index];
+            if (!plan) return;
+
+            let show = true;
+
+            // Search filter
+            if (searchTerm) {
+                const nameMatch = plan.name.toLowerCase().includes(searchTerm);
+                const descMatch = plan.description ? plan.description.toLowerCase().includes(searchTerm) : false;
+                show = nameMatch || descMatch;
+            }
+
+            // Price filter
+            if (show) {
+                switch(priceFilter) {
+                    case 'free':
+                        show = plan.price === 0;
+                        break;
+                    case 'paid':
+                        show = plan.price > 0;
+                        break;
+                    case 'under50':
+                        show = plan.price < 50;
+                        break;
+                    case '50to100':
+                        show = plan.price >= 50 && plan.price <= 100;
+                        break;
+                    case 'over100':
+                        show = plan.price > 100;
+                        break;
+                }
+            }
+
+            // Duration filter
+            if (show) {
+                switch(durationFilter) {
+                    case 'monthly':
+                        show = plan.duration_days <= 30;
+                        break;
+                    case 'quarterly':
+                        show = plan.duration_days > 30 && plan.duration_days <= 90;
+                        break;
+                    case 'yearly':
+                        show = plan.duration_days > 90 && plan.duration_days <= 365;
+                        break;
+                    case 'lifetime':
+                        show = plan.duration_days > 365;
+                        break;
+                }
+            }
+
+            row.style.display = show ? '' : 'none';
+        });
+
+        // Filter cards
+        cards.forEach((card, index) => {
+            const plan = plans[index];
+            if (!plan) return;
+
+            let show = true;
+
+            if (searchTerm) {
+                const nameMatch = plan.name.toLowerCase().includes(searchTerm);
+                const descMatch = plan.description ? plan.description.toLowerCase().includes(searchTerm) : false;
+                show = nameMatch || descMatch;
+            }
+
+            if (show) {
+                switch(priceFilter) {
+                    case 'free': show = plan.price === 0; break;
+                    case 'paid': show = plan.price > 0; break;
+                    case 'under50': show = plan.price < 50; break;
+                    case '50to100': show = plan.price >= 50 && plan.price <= 100; break;
+                    case 'over100': show = plan.price > 100; break;
+                }
+            }
+
+            if (show) {
+                switch(durationFilter) {
+                    case 'monthly': show = plan.duration_days <= 30; break;
+                    case 'quarterly': show = plan.duration_days > 30 && plan.duration_days <= 90; break;
+                    case 'yearly': show = plan.duration_days > 90 && plan.duration_days <= 365; break;
+                    case 'lifetime': show = plan.duration_days > 365; break;
+                }
+            }
+
+            card.style.display = show ? '' : 'none';
+        });
+
+        showToast('Filters applied successfully', 'success');
+    }
+
+    function resetFilters() {
+        searchInput.value = '';
+        document.getElementById('priceFilter').value = 'all';
+        document.getElementById('durationFilter').value = 'all';
+
+        tableRows.forEach(row => row.style.display = '');
+        cards.forEach(card => card.style.display = '');
+
+        showToast('Filters reset', 'success');
+    }
+
+    searchInput.addEventListener('input', filterPlans);
+    document.getElementById('priceFilter').addEventListener('change', filterPlans);
+    document.getElementById('durationFilter').addEventListener('change', filterPlans);
+
+    // Modal functions
+    function viewPlanDetails(planId) {
+        const plan = plans.find(p => p.id == planId);
+        if (!plan) return;
+
+        const modal = document.getElementById('planModal');
+        const modalBody = document.getElementById('modalBody');
+
+        modalBody.innerHTML = `
+            <div style="text-align: center; margin-bottom: 20px;">
+                <i class="fas fa-crown" style="font-size: 60px; color: #667eea;"></i>
+                <h2 style="margin-top: 15px; color: #333;">${plan.name}</h2>
+            </div>
+
+            <div style="margin-bottom: 25px;">
+                <h4 style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: #555;">
+                    <i class="fas fa-align-left"></i> Description
+                </h4>
+                <p style="background: #f8f9fa; padding: 20px; border-radius: 12px; color: #666; line-height: 1.6;">
+                    ${plan.description || 'No description provided for this plan.'}
+                </p>
+            </div>
+
+            <div class="detail-grid">
+                <div class="detail-box">
+                    <i class="fas fa-dollar-sign"></i>
+                    <h4>Price</h4>
+                    <p>$${plan.price}</p>
+                </div>
+
+                <div class="detail-box">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h4>Duration</h4>
+                    <p>${plan.duration_days} days</p>
+                </div>
+
+                <div class="detail-box">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>Warning Period</h4>
+                    <p>${plan.warning_days} days</p>
+                </div>
+
+                <div class="detail-box">
+                    <i class="fas fa-users"></i>
+                    <h4>Subscribers</h4>
+                    <p>${plan.subscriber_count}</p>
+                </div>
+
+                <div class="detail-box" style="grid-column: span 2;">
+                    <i class="fas fa-toggle-on"></i>
+                    <h4>Status</h4>
+                    <p style="color: ${plan.is_active ? '#28a745' : '#dc3545'}">
+                        ${plan.is_active ? 'Active' : 'Inactive'}
+                    </p>
+                </div>
+            </div>
+        `;
+
+        modal.classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('planModal').classList.remove('active');
+    }
+
+    // Delete modal functions
+    let currentDeleteId = null;
+
+    function deletePlan(planId, planName) {
+        currentDeleteId = planId;
+        document.getElementById('deleteMessage').textContent = `Are you sure you want to delete "${planName}"? This action cannot be undone.`;
+        document.getElementById('deleteModal').classList.add('active');
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').classList.remove('active');
+        currentDeleteId = null;
+    }
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+        if (currentDeleteId) {
+            showToast('Plan deleted successfully', 'success');
+            closeDeleteModal();
+            // Add your delete logic here
+            // window.location.href = `/admin/plans/delete/${currentDeleteId}/`;
+        }
+    });
+
+    // Action functions
+    function editPlan(planId) {
+        showToast('Redirecting to edit page...', 'success');
+        // window.location.href = `/admin/plans/edit/${planId}/`;
+    }
+
+    function duplicatePlan(planId) {
+        showToast('Duplicating plan...', 'success');
+        // Add your duplicate logic here
+    }
+
+    // Export functionality
+    function exportPlans() {
+        const data = JSON.stringify(plans, null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'membership_plans.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Plans exported successfully!', 'success');
+    }
+
+    function refreshData() {
+        showToast('Refreshing data...', 'success');
+        setTimeout(() => {
+            location.reload();
+        }, 1000);
+    }
+
+    function printTable() {
+        window.print();
+    }
+
+    function changePage(pageNumber) {
+        // Implement pagination
+        window.location.href = `?page=${pageNumber}`;
+    }
+
+    // Toast notification
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const toastIcon = document.getElementById('toastIcon');
+
+        toastMessage.textContent = message;
+        toast.className = `toast ${type}`;
+
+        if (type === 'success') {
+            toastIcon.className = 'fas fa-check-circle';
+        } else {
+            toastIcon.className = 'fas fa-exclamation-circle';
+        }
+
+        toast.classList.add('show');
+
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // Click outside modal to close
+    window.onclick = function(event) {
+        const planModal = document.getElementById('planModal');
+        const deleteModal = document.getElementById('deleteModal');
+
+        if (event.target === planModal) {
+            closeModal();
+        }
+        if (event.target === deleteModal) {
+            closeDeleteModal();
+        }
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl/Cmd + K to focus search
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            searchInput.focus();
+        }
+
+        // Escape to close modals
+        if (e.key === 'Escape') {
+            closeModal();
+            closeDeleteModal();
+        }
+    });
+
+    // Initialize tooltips
+    document.querySelectorAll('[title]').forEach(element => {
+        element.addEventListener('mouseenter', function(e) {
+            const tooltip = document.createElement('div');
+            tooltip.className = 'tooltip';
+            tooltip.textContent = this.title;
+
+            const rect = this.getBoundingClientRect();
+            tooltip.style.top = rect.top - 30 + 'px';
+            tooltip.style.left = rect.left + 'px';
+
+            document.body.appendChild(tooltip);
+
+            this.addEventListener('mouseleave', function() {
+                tooltip.remove();
+            });
+        });
+    });
+
+    console.log('Admin Plans page loaded successfully');
+</script>
+{% endblock %}

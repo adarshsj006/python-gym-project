@@ -1,0 +1,273 @@
+{% extends 'admin/admin_base.html' %}
+{% block content %}
+
+<style>
+/* === PROFESSIONAL STANDARD THEME – CLEAN GRID WITH SOFT COLORS === */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Main container adjustment */
+.admin-container {
+    padding: 2rem;
+    background: #f8fafc;
+    min-height: 100vh;
+}
+
+/* === GRID LAYOUT – RESPONSIVE AND BALANCED === */
+.user-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.75rem;
+    padding: 1.5rem 0;
+}
+
+/* === CARD – CLEAN WHITE WITH SUBTLE SHADOW === */
+.user-card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.5rem;
+    color: #1e293b;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+    transition: all 0.2s ease;
+    position: relative;
+    border: 1px solid #e9eef2;
+    display: flex;
+    flex-direction: column;
+}
+
+.user-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 30px -10px rgba(59, 130, 246, 0.3), 0 8px 15px -6px rgba(0, 0, 0, 0.1);
+    border-color: #b3d0ff;
+}
+
+/* === SERIAL BADGE – SOFT BLUE === */
+.user-badge {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    background: #eef2ff;
+    color: #2563eb;
+    padding: 0.4rem 0.9rem;
+    border-radius: 40px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+/* === IMAGE – CLEAN RECTANGLE, PROFESSIONAL RATIO === */
+.card-img-top {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 16px;
+    margin-bottom: 1.25rem;
+    border: 1px solid #e2e8f0;
+    background: #f1f5f9;
+    box-shadow: 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* === CONTENT – CLEAN TYPOGRAPHY === */
+.user-name {
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: #0f172a;
+    padding-right: 4rem;  /* space for badge */
+    line-height: 1.4;
+}
+
+.user-detail {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    color: #475569;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    border-bottom: 1px dashed #e2e8f0;
+    padding-bottom: 0.5rem;
+}
+
+.user-detail:last-of-type {
+    border-bottom: none;
+}
+
+.user-detail span {
+    color: #1e293b;
+    font-weight: 600;
+    min-width: 70px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+/* Email and phone – with icons (added via pseudo or extra span) */
+.user-detail i {
+    color: #3b82f6;
+    width: 18px;
+    font-size: 0.9rem;
+}
+
+/* === ACTION BUTTON – CLEAN BLUE === */
+.user-actions {
+    margin-top: 1.25rem;
+    text-align: right;
+    border-top: 1px solid #edf2f7;
+    padding-top: 1.25rem;
+}
+
+.user-actions a {
+    text-decoration: none;
+    padding: 0.5rem 1.5rem;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: #2563eb;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid #cbd5e1;
+}
+
+.user-actions a:hover {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+    box-shadow: 0 4px 8px -2px rgba(37, 99, 235, 0.4);
+}
+
+/* Add icon via pseudo for delete */
+.user-actions a::before {
+    content: '\f2ed';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    font-size: 0.8rem;
+}
+
+/* === EMPTY STATE – CLEAN AND FRIENDLY === */
+.no-data {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 20px;
+    color: #64748b;
+    border: 2px dashed #cbd5e1;
+    font-size: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.no-data i {
+    font-size: 3rem;
+    color: #94a3b8;
+}
+
+/* === RESPONSIVE FINE-TUNING === */
+@media (max-width: 640px) {
+    .admin-container {
+        padding: 1rem;
+    }
+
+    .user-grid {
+        gap: 1rem;
+    }
+
+    .user-card {
+        padding: 1.25rem;
+    }
+
+    .user-name {
+        font-size: 1.2rem;
+    }
+
+    .user-detail {
+        font-size: 0.85rem;
+        flex-wrap: wrap;
+    }
+
+    .user-detail span {
+        min-width: 60px;
+    }
+}
+
+/* Add subtle animation */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.user-card {
+    animation: fadeIn 0.3s ease-out;
+}
+</style>
+
+<!-- Add Font Awesome if not already in base -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<div class="admin-container">
+    <!-- Optional header (matching other pages) -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h1 style="font-size: 1.8rem; font-weight: 600; color: #0f172a; display: flex; align-items: center; gap: 0.75rem;">
+            <i class="fas fa-users" style="color: #2563eb;"></i> Trainers
+        </h1>
+        <!-- You can add a "Add Trainer" button here if needed -->
+    </div>
+
+    <div class="user-grid">
+        {% for i in data %}
+            <div class="user-card">
+                <div class="user-badge">#{{ forloop.counter }}</div>
+
+                {% if i.Profile_image %}
+                <img src="{{ i.Profile_image.url }}"
+                     class="card-img-top"
+                     alt="{{ i.Name }} profile image"
+                     loading="lazy">
+                {% else %}
+                <div class="card-img-top" style="background: #f1f5f9; display: flex; align-items: center; justify-content: center; color: #94a3b8;">
+                    <i class="fas fa-user-circle" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+
+                <div class="user-name">{{ i.Name }}</div>
+
+                <div class="user-detail">
+                    <span><i class="far fa-envelope"></i> Email</span>
+                    {{ i.Email }}
+                </div>
+
+                <div class="user-detail">
+                    <span><i class="fas fa-phone-alt"></i> Phone</span>
+                    {{ i.Phone_number }}
+                </div>
+
+                <div class="user-detail">
+                    <span><i class="far fa-calendar-alt"></i> Joined</span>
+                    {{ i.joined_at|date:"M d, Y" }}
+                </div>
+
+                <div class="user-actions">
+                    <a href="{% url 'trainer_delete' i.id %}" onclick="return confirm('Are you sure you want to delete this trainer?');"> Delete</a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="no-data">
+                <i class="fas fa-user-slash"></i>
+                <p>No trainers found</p>
+                <!-- Optional button to add first trainer -->
+                <a href="#" style="text-decoration: none; padding: 0.5rem 1.5rem; background: #2563eb; color: white; border-radius: 8px; font-size: 0.9rem;">Add Trainer</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

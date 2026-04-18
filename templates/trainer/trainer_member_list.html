@@ -1,0 +1,1269 @@
+{% extends 'trainer/trainer_base.html' %}
+
+{% block content %}
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 30px;
+            position: relative;
+        }
+
+        /* Gym-themed background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: repeating-linear-gradient(45deg, rgba(179, 0, 0, 0.02) 0px, rgba(179, 0, 0, 0.02) 2px, transparent 2px, transparent 10px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header Section */
+        .page-header{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:30px;
+            flex-wrap:nowrap;
+        }
+
+        .page-header h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .page-header h1 i {
+            color: #b30000;
+            font-size: 40px;
+            animation: dumbbellShake 2s infinite;
+        }
+
+        @keyframes dumbbellShake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        /* Stats Cards */
+        .stats-grid{
+         display:flex;
+         gap:20px;
+}
+
+        .stat-card {
+            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+            border: 1px solid #b30000;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 5px 15px rgba(179, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(179, 0, 0, 0.3);
+            border-color: #ff4d4d;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(179, 0, 0, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #b30000;
+            font-size: 24px;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-label {
+            color: #999;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-family: 'Oswald', sans-serif;
+            font-size: 28px;
+            font-weight: 600;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+            border: 1px solid #b30000;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 2;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #b30000;
+            font-size: 16px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 15px 14px 45px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #b30000;
+            box-shadow: 0 0 10px rgba(179, 0, 0, 0.3);
+        }
+
+        .search-box input::placeholder {
+            color: #666;
+        }
+
+        .search-stats {
+            color: #b30000;
+            font-size: 14px;
+            font-weight: 500;
+            min-width: 180px;
+            text-align: right;
+        }
+
+        /* View Toggle */
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+        }
+
+        .view-btn {
+            padding: 12px 25px;
+            background: transparent;
+            border: 2px solid #b30000;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .view-btn.active {
+            background: #b30000;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(179, 0, 0, 0.5);
+        }
+
+        .view-btn:hover {
+            background: rgba(179, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Members Grid */
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .member-card {
+            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+            border: 1px solid #b30000;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            animation: cardFadeIn 0.5s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        @keyframes cardFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .member-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(179, 0, 0, 0.4);
+            border-color: #ff4d4d;
+        }
+
+        .member-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #b30000, #ff4d4d, #b30000);
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .member-card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #b30000, #ff4d4d);
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .member-card:hover .card-header::after {
+            opacity: 1;
+        }
+
+        .member-avatar {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 32px;
+            color: #fff;
+            border: 3px solid #fff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .member-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .member-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fff;
+            backdrop-filter: blur(5px);
+        }
+
+        .card-body {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .info-item:last-of-type {
+            border-bottom: none;
+        }
+
+        .info-item i {
+            width: 20px;
+            color: #b30000;
+            font-size: 16px;
+        }
+
+        .info-label {
+            color: #999;
+            font-size: 13px;
+            min-width: 45px;
+        }
+
+        .info-value {
+            color: #fff;
+            font-weight: 500;
+            font-size: 14px;
+            word-break: break-all;
+        }
+
+        /* Diet Status */
+        .diet-status {
+            background: rgba(179, 0, 0, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .diet-status-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .diet-status-left i {
+            color: #b30000;
+            font-size: 18px;
+        }
+
+        .diet-status-left span {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            border: 1px solid #ffc107;
+        }
+
+        /* Action Buttons Container */
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .action-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-btn.diet {
+            background: linear-gradient(135deg, #b30000, #ff4d4d);
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(179, 0, 0, 0.3);
+        }
+
+        .action-btn.workout {
+            background: linear-gradient(135deg, #ff8c00, #ff4d4d);
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(255, 140, 0, 0.3);
+        }
+
+        .action-btn i {
+            font-size: 14px;
+        }
+
+        /* Table View */
+        .table-container {
+            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+            border: 1px solid #b30000;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #b30000;
+            color: #fff;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 1px;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            color: #fff;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(179, 0, 0, 0.1);
+        }
+
+        .table-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #b30000, #ff4d4d);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 600;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+
+        .member-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .member-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .member-name-table {
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .member-status {
+            font-size: 11px;
+            color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.1);
+            padding: 2px 8px;
+            border-radius: 12px;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .contact-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .contact-cell i {
+            color: #b30000;
+            width: 16px;
+        }
+
+        .status-badge-table {
+            padding: 6px 12px;
+            background: rgba(255, 193, 7, 0.15);
+            color: #ffc107;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #ffc107;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .table-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            color: #fff;
+            min-width: 100px;
+            justify-content: center;
+        }
+
+        .table-action-btn.diet {
+            background: linear-gradient(135deg, #b30000, #ff4d4d);
+        }
+
+        .table-action-btn.workout {
+            background: linear-gradient(135deg, #ff8c00, #ff4d4d);
+        }
+
+        .table-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(179, 0, 0, 0.4);
+        }
+
+        .table-action-btn i {
+            font-size: 12px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+            border: 1px solid #b30000;
+            border-radius: 15px;
+            margin: 40px 0;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .empty-state i {
+            font-size: 80px;
+            color: #b30000;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 24px;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #999;
+            margin-bottom: 30px;
+        }
+
+        /* Back Link */
+        .back-link {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .back-link a {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #b30000, #ff4d4d);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .back-link a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(179, 0, 0, 0.5);
+        }
+
+        /* Loading Overlay */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+
+        .loading.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #333;
+            border-top: 3px solid #b30000;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-text {
+            color: #b30000;
+            margin-top: 15px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #b30000, #ff4d4d);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 20px rgba(179, 0, 0, 0.4);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast i {
+            font-size: 20px;
+        }
+
+        /* Scroll to top button */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background: #b30000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            border: none;
+            z-index: 100;
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(179, 0, 0, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .page-header h1 {
+                font-size: 28px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .members-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .view-toggle {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 900px;
+            }
+
+            .toast {
+                left: 20px;
+                right: 20px;
+                bottom: 20px;
+            }
+
+            .card-actions {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                width: 100%;
+            }
+
+            .table-actions {
+                flex-direction: column;
+            }
+
+            .table-action-btn {
+                width: 100%;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .view-toggle,
+            .search-bar,
+            .action-btn,
+            .table-action-btn,
+            .back-link,
+            .scroll-top {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+                color: black;
+            }
+
+            .member-card,
+            .table-container {
+                border: 1px solid #ccc;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading" id="loading">
+        <div style="text-align: center;">
+            <div class="spinner"></div>
+            <div class="loading-text">LOADING...</div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Action completed successfully!</span>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="page-header">
+            <h1>
+                <i class="fas fa-dumbbell"></i>
+                IRON FORTRESS GYM
+            </h1>
+            <div class="stats-grid" style="margin-bottom: 0;">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Total Members</div>
+                        <div class="stat-value" id="totalMembers">{{ members|length }}</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Need Diet</div>
+                        <div class="stat-value" id="needDiet">{{ members|length }}</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Need Workout</div>
+                        <div class="stat-value">{{ members|length }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-bar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search members by name, email, or phone...">
+            </div>
+            <div class="search-stats" id="searchStats">
+                Showing {{ members|length }} members
+            </div>
+            <div class="view-toggle">
+                <button class="view-btn active" id="gridViewBtn">
+                    <i class="fas fa-th-large"></i> GRID
+                </button>
+                <button class="view-btn" id="tableViewBtn">
+                    <i class="fas fa-table"></i> TABLE
+                </button>
+            </div>
+        </div>
+
+        <!-- Grid View -->
+        <div class="members-grid" id="gridView">
+            {% if members %}
+                {% for m in members %}
+                <div class="member-card" data-name="{{ m.Name }}" data-email="{{ m.Email }}" data-phone="{{ m.Phone_number }}">
+                    <div class="card-header">
+                        <div class="member-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-name">{{ m.Name }}</div>
+                        <span class="member-badge">ACTIVE MEMBER</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-item">
+                            <i class="fas fa-envelope"></i>
+                            <span class="info-label">Email:</span>
+                            <span class="info-value">{{ m.Email }}</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <span class="info-label">Phone:</span>
+                            <span class="info-value">{{ m.Phone_number }}</span>
+                        </div>
+
+                        <div class="diet-status">
+                            <div class="diet-status-left">
+                                <i class="fas fa-utensils"></i>
+                                <span>Diet Plan</span>
+                            </div>
+                            <span class="status-badge">NOT ASSIGNED</span>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="card-actions">
+                            <a href="{% url 'trainer_add_diet_for_member' m.id %}" class="action-btn diet" onclick="showLoading(event, 'Adding diet plan...')">
+                                <i class="fas fa-utensils"></i>
+                                ADD DIET
+                            </a>
+                            <a href="{% url 'assign_workout' %}" class="action-btn workout" onclick="showLoading(event, 'Creating workout plan...')">
+                                <i class="fas fa-dumbbell"></i>
+                                ADD WORKOUT
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state" style="grid-column: 1/-1;">
+                    <i class="fas fa-users-slash"></i>
+                    <h3>NO MEMBERS FOUND</h3>
+                    <p>There are no members assigned to you yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Table View -->
+        <div class="table-container" id="tableView" style="display: none;">
+            {% if members %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>MEMBER</th>
+                        <th>CONTACT</th>
+                        <th>DIET STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in members %}
+                    <tr data-name="{{ m.Name }}" data-email="{{ m.Email }}" data-phone="{{ m.Phone_number }}">
+                        <td>
+                            <div class="member-info">
+                                <div class="table-avatar">
+                                    {{ m.Name|first|upper }}
+                                </div>
+                                <div class="member-details">
+                                    <span class="member-name-table">{{ m.Name }}</span>
+                                    <span class="member-status">ACTIVE</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="contact-cell">
+                                <i class="fas fa-envelope"></i>
+                                <span>{{ m.Email }}</span>
+                            </div>
+                            <div class="contact-cell" style="margin-top: 5px;">
+                                <i class="fas fa-phone"></i>
+                                <span>{{ m.Phone_number }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge-table">
+                                <i class="fas fa-clock"></i>
+                                Pending
+                            </span>
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="{% url 'trainer_add_diet_for_member' m.id %}" class="table-action-btn diet" onclick="showLoading(event, 'Adding diet plan...')">
+                                    <i class="fas fa-utensils"></i>
+                                    ADD DIET
+                                </a>
+                                <a href="{% url 'assign_workout' %}" class="table-action-btn workout" onclick="showLoading(event, 'Creating workout plan...')">
+                                    <i class="fas fa-dumbbell"></i>
+                                    ADD WORKOUT
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </div>
+
+        <!-- Back Link -->
+        <div class="back-link">
+            <a href="{% url 'trainer_base' %}">
+                <i class="fas fa-arrow-left"></i>
+                BACK TO DASHBOARD
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const gridView = document.getElementById('gridView');
+        const tableView = document.getElementById('tableView');
+        const gridViewBtn = document.getElementById('gridViewBtn');
+        const tableViewBtn = document.getElementById('tableViewBtn');
+        const loading = document.getElementById('loading');
+        const searchInput = document.getElementById('searchInput');
+        const searchStats = document.getElementById('searchStats');
+        const memberCards = document.querySelectorAll('.member-card');
+        const tableRows = document.querySelectorAll('#tableView tbody tr');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const scrollTop = document.getElementById('scrollTop');
+
+        // Initialize
+        let searchTimeout;
+
+        // View toggle functionality
+        function setActiveView(view) {
+            if (view === 'grid') {
+                gridView.style.display = 'grid';
+                tableView.style.display = 'none';
+                gridViewBtn.classList.add('active');
+                tableViewBtn.classList.remove('active');
+                localStorage.setItem('preferredView', 'grid');
+            } else {
+                gridView.style.display = 'none';
+                tableView.style.display = 'block';
+                tableViewBtn.classList.add('active');
+                gridViewBtn.classList.remove('active');
+                localStorage.setItem('preferredView', 'table');
+            }
+        }
+
+        // Load saved view preference
+        const savedView = localStorage.getItem('preferredView');
+        if (savedView === 'table') {
+            setActiveView('table');
+        } else {
+            setActiveView('grid');
+        }
+
+        gridViewBtn.addEventListener('click', () => setActiveView('grid'));
+        tableViewBtn.addEventListener('click', () => setActiveView('table'));
+
+        // Search functionality with debounce
+        function performSearch() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            // Filter grid view
+            memberCards.forEach(card => {
+                const name = card.dataset.name?.toLowerCase() || '';
+                const email = card.dataset.email?.toLowerCase() || '';
+                const phone = card.dataset.phone?.toLowerCase() || '';
+
+                if (name.includes(searchTerm) || email.includes(searchTerm) || phone.includes(searchTerm)) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Filter table view
+            tableRows.forEach(row => {
+                const name = row.dataset.name?.toLowerCase() || '';
+                const email = row.dataset.email?.toLowerCase() || '';
+                const phone = row.dataset.phone?.toLowerCase() || '';
+                const text = row.textContent.toLowerCase();
+
+                if (name.includes(searchTerm) || email.includes(searchTerm) || phone.includes(searchTerm) || text.includes(searchTerm)) {
+                    row.style.display = '';
+                    if (searchTerm) visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Update search stats
+            if (searchTerm) {
+                searchStats.innerHTML = `Found ${visibleCount} matching member${visibleCount !== 1 ? 's' : ''}`;
+            } else {
+                searchStats.innerHTML = `Showing {{ members|length }} members`;
+            }
+        }
+
+        searchInput.addEventListener('input', function(e) {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(performSearch, 300);
+        });
+
+        // Clear search with Escape key
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                this.value = '';
+                performSearch();
+            }
+        });
+
+        // Show loading with custom message
+        function showLoading(event, message = 'Loading...') {
+            event.preventDefault();
+            const link = event.currentTarget.href;
+
+            // Update loading text
+            document.querySelector('.loading-text').textContent = message;
+
+            loading.classList.add('active');
+
+            setTimeout(() => {
+                window.location.href = link;
+            }, 500);
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            toastMessage.textContent = message;
+            toast.style.background = type === 'success'
+                ? 'linear-gradient(135deg, #b30000, #ff4d4d)'
+                : 'linear-gradient(135deg, #dc3545, #b30000)';
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Check for Django messages and show toast
+        {% if messages %}
+            {% for message in messages %}
+                {% if message.tags == 'success' %}
+                    setTimeout(() => {
+                        showToast('{{ message }}', 'success');
+                    }, 500);
+                {% elif message.tags == 'error' %}
+                    setTimeout(() => {
+                        showToast('{{ message }}', 'error');
+                    }, 500);
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        // Scroll to top button visibility
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                scrollTop.classList.add('visible');
+            } else {
+                scrollTop.classList.remove('visible');
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + F for search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                e.preventDefault();
+                searchInput.focus();
+            }
+
+            // Ctrl/Cmd + G for grid view
+            if ((e.ctrlKey || e.metaKey) && e.key === 'g') {
+                e.preventDefault();
+                setActiveView('grid');
+            }
+
+            // Ctrl/Cmd + T for table view
+            if ((e.ctrlKey || e.metaKey) && e.key === 't') {
+                e.preventDefault();
+                setActiveView('table');
+            }
+
+            // Escape to clear search
+            if (e.key === 'Escape' && document.activeElement === searchInput) {
+                searchInput.value = '';
+                performSearch();
+            }
+        });
+
+        // Initialize
+        console.log('Members page loaded with gym theme');
+    </script>
+{% endblock %}

@@ -1,0 +1,220 @@
+{% extends 'trainer/trainer_base.html' %}
+
+{% block title %}Cash Requests{% endblock %}
+
+{% block content %}
+
+<style>
+.container-box {
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* HEADER */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* SECTION CARD */
+.section-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+/* REQUEST CARD */
+.request-card {
+    border: 1px solid #eee;
+    border-left: 5px solid #ffc107;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+    transition: 0.3s;
+}
+
+.request-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+/* AMOUNT */
+.amount {
+    font-size: 22px;
+    font-weight: bold;
+    color: #28a745;
+}
+
+/* BUTTONS */
+.btn-custom {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #dc3545, #ff6b6b);
+    color: white;
+}
+
+.btn-custom:hover {
+    transform: scale(1.03);
+}
+
+/* TABLE */
+.table-modern {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-modern th {
+    background: #222;
+    color: white;
+    padding: 10px;
+}
+
+.table-modern td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+}
+</style>
+
+<div class="container-box mt-4">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <div>
+            <h2>💵 Cash Requests</h2>
+            <p>Welcome, <strong>{{ trainer.Name }}</strong></p>
+        </div>
+        <a href="{% url 'dashboard' %}">← Back</a>
+    </div>
+
+    <!-- ================= PENDING ================= -->
+    <div class="section-card">
+        <h4>⏳ Pending Requests ({{ pending_requests.count }})</h4>
+
+        {% if pending_requests %}
+            {% for req in pending_requests %}
+            <div class="request-card">
+
+                <div class="row">
+                    <div class="col-md-7">
+                        <p><strong>ID:</strong> {{ req.request_id }}</p>
+                        <p><strong>User:</strong> {{ req.user.username }}</p>
+                        <p class="amount">₹{{ req.amount }}</p>
+                        <p><strong>Type:</strong> {{ req.payment.get_payment_for_display }}</p>
+                        <p><small>{{ req.created_at }}</small></p>
+
+                        {% if req.user_notes %}
+                        <p><em>{{ req.user_notes }}</em></p>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-5">
+
+                        <!-- CONFIRM -->
+                        <form method="POST" action="{% url 'trainer_confirm_cash' req.id %}">
+                            {% csrf_token %}
+                            <input type="text" name="notes" placeholder="Notes"
+                                   class="form-control mb-2">
+
+                            <button type="submit" class="btn-custom btn-success"
+                                onclick="return confirm('Confirm ₹{{ req.amount }} from {{ req.user.username }}?')">
+                                ✅ Received
+                            </button>
+                        </form>
+
+                        <!-- REJECT -->
+                        <form method="POST" action="{% url 'trainer_reject_cash' req.id %}" class="mt-2">
+                            {% csrf_token %}
+                            <input type="text" name="reason" placeholder="Reason" required
+                                   class="form-control mb-2">
+
+                            <button type="submit" class="btn-custom btn-danger"
+                                onclick="return confirm('Reject this request?')">
+                                ❌ Reject
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted">No pending requests</p>
+        {% endif %}
+    </div>
+
+    <!-- ================= CONFIRMED ================= -->
+    <div class="section-card">
+        <h4>📦 Hand Over to Admin ({{ confirmed_requests.count }})</h4>
+
+        {% if confirmed_requests %}
+            <div class="alert alert-warning">
+                ⚠️ Give this cash to admin
+            </div>
+
+            <table class="table-modern">
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Amount</th>
+                    <th>Confirmed</th>
+                </tr>
+
+                {% for req in confirmed_requests %}
+                <tr>
+                    <td>{{ req.request_id }}</td>
+                    <td>{{ req.user.username }}</td>
+                    <td>₹{{ req.amount }}</td>
+                    <td>{{ req.trainer_confirmed_at }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p class="text-muted">None</p>
+        {% endif %}
+    </div>
+
+    <!-- ================= COMPLETED ================= -->
+    <div class="section-card">
+        <h4>✅ Completed ({{ completed_requests.count }})</h4>
+
+        {% if completed_requests %}
+            <table class="table-modern">
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Amount</th>
+                </tr>
+
+                {% for req in completed_requests %}
+                <tr>
+                    <td>{{ req.request_id }}</td>
+                    <td>{{ req.user.username }}</td>
+                    <td>₹{{ req.amount }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p class="text-muted">None</p>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

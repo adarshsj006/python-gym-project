@@ -1,0 +1,870 @@
+{% extends "admin/admin_base.html" %}
+
+{% block content %}
+
+<style>
+    /* ===== PAGE STYLES ===== */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-30px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    @keyframes shimmer {
+        0% { background-position: -1000px 0; }
+        100% { background-position: 1000px 0; }
+    }
+
+    /* ===== MAIN CONTAINER ===== */
+    .add-exercise-container {
+        max-width: 800px;
+        margin: 30px auto;
+        padding: 0 20px;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    /* ===== HEADER ===== */
+    .page-header {
+        margin-bottom: 30px;
+        position: relative;
+    }
+
+    h2 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 10px;
+        position: relative;
+        display: inline-block;
+        padding-bottom: 12px;
+        animation: slideInLeft 0.5s ease-out;
+    }
+
+    h2::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 70px;
+        height: 4px;
+        background: linear-gradient(90deg, #2563eb, #dc2626);
+        border-radius: 2px;
+        animation: slideInLeft 0.8s ease-out;
+    }
+
+    .breadcrumb {
+        color: #64748b;
+        font-size: 14px;
+        margin-top: 10px;
+    }
+
+    .breadcrumb a {
+        color: #2563eb;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .breadcrumb a:hover {
+        color: #1d4ed8;
+        text-decoration: underline;
+    }
+
+    .breadcrumb i {
+        font-size: 12px;
+        margin: 0 8px;
+        color: #94a3b8;
+    }
+
+    /* ===== FORM CARD ===== */
+    .form-card {
+        background: white;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 20px 40px -15px rgba(0, 50, 100, 0.15);
+        border: 1px solid #e9edf4;
+        transition: all 0.3s ease;
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .form-card:hover {
+        box-shadow: 0 25px 50px -15px rgba(37, 99, 235, 0.2);
+        border-color: #2563eb;
+    }
+
+    /* ===== FORM STYLES ===== */
+    form {
+        width: 100%;
+    }
+
+    /* Form field container */
+    form p {
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    /* Label styling */
+    form label {
+        display: block;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 8px;
+        font-size: 15px;
+        transition: color 0.2s ease;
+    }
+
+    /* Input fields */
+    form input[type="text"],
+    form input[type="url"],
+    form input[type="number"],
+    form input[type="email"],
+    form input[type="password"],
+    form textarea,
+    form select {
+        width: 100%;
+        padding: 14px 18px;
+        border: 2px solid #e2e8f0;
+        border-radius: 16px;
+        font-size: 15px;
+        color: #1e293b;
+        background: #f8fafc;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Textarea specific */
+    form textarea {
+        min-height: 120px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    /* Focus state */
+    form input:focus,
+    form textarea:focus,
+    form select:focus {
+        outline: none;
+        border-color: #2563eb;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        transform: translateY(-2px);
+    }
+
+    /* Hover state */
+    form input:hover,
+    form textarea:hover,
+    form select:hover {
+        border-color: #94a3b8;
+        background: white;
+    }
+
+    /* Select dropdown */
+    form select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475669' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 18px center;
+        background-size: 16px;
+        padding-right: 50px;
+    }
+
+    /* Help text */
+    form .helptext {
+        display: block;
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 6px;
+        padding-left: 4px;
+    }
+
+    /* Error styling */
+    form .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 5px 0 0 0;
+    }
+
+    form .errorlist li {
+        color: #dc2626;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 4px 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    form .errorlist li::before {
+        content: '⚠️';
+        font-size: 12px;
+    }
+
+    /* Required field indicator */
+    form label:has(+ input[required])::after,
+    form label:has(+ textarea[required])::after,
+    form label:has(+ select[required])::after {
+        content: '*';
+        color: #dc2626;
+        margin-left: 4px;
+        font-weight: 700;
+    }
+
+    /* ===== VIDEO PREVIEW SECTION ===== */
+    .video-preview {
+        margin: 25px 0 15px;
+        padding: 20px;
+        background: #f8fafc;
+        border-radius: 16px;
+        border: 2px dashed #cbd5e1;
+        transition: all 0.3s ease;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .video-preview:hover {
+        border-color: #2563eb;
+        background: #f1f5f9;
+    }
+
+    .video-preview h4 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .video-preview h4 i {
+        color: #2563eb;
+        font-size: 18px;
+    }
+
+    .preview-placeholder {
+        text-align: center;
+        padding: 30px;
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .preview-placeholder i {
+        font-size: 48px;
+        color: #94a3b8;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .preview-placeholder p {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .video-preview iframe,
+    .video-preview video {
+        width: 100%;
+        max-width: 480px;
+        height: 270px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px -8px rgba(0,0,0,0.2);
+        margin: 0 auto;
+        display: block;
+    }
+
+    /* ===== BUTTONS ===== */
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 35px;
+        padding-top: 20px;
+        border-top: 2px solid #eef2f6;
+    }
+
+    /* Save Button */
+    .btn-save {
+        background: linear-gradient(145deg, #2563eb, #1d4ed8);
+        color: white;
+        border: none;
+        padding: 16px 32px;
+        border-radius: 50px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex: 2;
+        position: relative;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 10px 20px -8px #2563eb;
+    }
+
+    .btn-save i {
+        font-size: 18px;
+        transition: transform 0.3s ease;
+    }
+
+    .btn-save:hover {
+        background: linear-gradient(145deg, #1d4ed8, #2563eb);
+        transform: translateY(-4px) scale(1.02);
+        box-shadow: 0 20px 30px -10px #2563eb;
+    }
+
+    .btn-save:hover i {
+        transform: translateX(5px) rotate(180deg);
+    }
+
+    .btn-save:active {
+        transform: translateY(-2px) scale(1.01);
+    }
+
+    .btn-save::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.3s, height 0.3s;
+    }
+
+    .btn-save:active::after {
+        width: 200px;
+        height: 200px;
+    }
+
+    /* Cancel Button */
+    .btn-cancel {
+        background: white;
+        color: #475569;
+        border: 2px solid #e2e8f0;
+        padding: 16px 32px;
+        border-radius: 50px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex: 1;
+        text-decoration: none;
+    }
+
+    .btn-cancel:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+        transform: translateY(-2px);
+        color: #1e293b;
+        box-shadow: 0 10px 20px -8px #94a3b8;
+    }
+
+    .btn-cancel:active {
+        transform: translateY(0);
+    }
+
+    .btn-cancel i {
+        font-size: 16px;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .form-progress {
+        margin-bottom: 30px;
+        background: #f1f5f9;
+        border-radius: 30px;
+        height: 6px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #2563eb, #3b82f6);
+        border-radius: 30px;
+        width: 0%;
+        transition: width 0.5s ease;
+    }
+
+    /* ===== CHARACTER COUNT ===== */
+    .char-count {
+        text-align: right;
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 5px;
+        padding-right: 5px;
+    }
+
+    .char-count.warning {
+        color: #f59e0b;
+    }
+
+    .char-count.danger {
+        color: #dc2626;
+    }
+
+    /* ===== TOOLTIPS ===== */
+    .field-tooltip {
+        position: relative;
+        display: inline-block;
+        margin-left: 5px;
+        color: #94a3b8;
+        cursor: help;
+    }
+
+    .field-tooltip:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1e293b;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        white-space: nowrap;
+        z-index: 10;
+        margin-bottom: 5px;
+        box-shadow: 0 5px 15px -5px #00000080;
+    }
+
+    /* ===== KEYBOARD SHORTCUTS ===== */
+    .keyboard-hint {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #1e293b;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 40px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        opacity: 0.5;
+        transition: opacity 0.3s ease;
+        z-index: 100;
+    }
+
+    .keyboard-hint:hover {
+        opacity: 1;
+    }
+
+    .keyboard-hint kbd {
+        background: #0f172a;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-family: monospace;
+        font-size: 11px;
+        border: 1px solid #475569;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+        .add-exercise-container {
+            padding: 0 15px;
+            margin: 20px auto;
+        }
+
+        .form-card {
+            padding: 25px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn-save,
+        .btn-cancel {
+            width: 100%;
+        }
+
+        .keyboard-hint {
+            display: none;
+        }
+    }
+
+    /* ===== LOADING STATE ===== */
+    .btn-save.loading {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+
+    .btn-save.loading i {
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* ===== SUCCESS ANIMATION ===== */
+    .save-success {
+        animation: successPulse 0.5s ease;
+    }
+
+    @keyframes successPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); background: #10b981; }
+    }
+</style>
+
+<div class="add-exercise-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2>
+            <i class="fas fa-dumbbell" style="color: #2563eb; margin-right: 12px;"></i>
+            Add New Exercise
+        </h2>
+        <div class="breadcrumb">
+            <i class="fas fa-chevron-right"></i>
+            <a href="{% url 'exercise_list' %}">Exercise Library</a>
+            <i class="fas fa-chevron-right"></i>
+            <span style="color: #0f172a; font-weight: 500;">Add Exercise</span>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="form-progress">
+        <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="form-card">
+        <form method="post" id="exerciseForm" onsubmit="return validateForm()">
+            {% csrf_token %}
+
+            <!-- Render form fields with enhanced styling -->
+            {% for field in form %}
+            <p>
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.help_text %}
+                    <span class="field-tooltip" data-tooltip="{{ field.help_text }}">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                    {% endif %}
+                </label>
+                
+                {{ field }}
+                
+                {% if field.errors %}
+                <ul class="errorlist">
+                    {% for error in field.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                {% if field.name == 'description' %}
+                <div class="char-count" id="charCount">0 / 500 characters</div>
+                {% endif %}
+            </p>
+            {% endfor %}
+
+            <!-- Video Preview Section -->
+            <div class="video-preview" id="videoPreview">
+                <h4>
+                    <i class="fas fa-video"></i>
+                    Video Preview
+                </h4>
+                <div class="preview-placeholder" id="previewPlaceholder">
+                    <i class="fas fa-video-slash"></i>
+                    <p>Enter a YouTube URL to see preview</p>
+                </div>
+                <div id="videoPreviewContainer" style="display: none;"></div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn-save" id="saveBtn">
+                    <i class="fas fa-save"></i>
+                    Save Exercise
+                </button>
+                <a href="{% url 'exercise_list' %}" class="btn-cancel">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Keyboard Shortcuts Hint -->
+    <div class="keyboard-hint">
+        <span>Shortcuts:</span>
+        <kbd>⌘/Ctrl</kbd> + <kbd>S</kbd> to save
+        <span style="margin-left: 10px;">|</span>
+        <kbd>Esc</kbd> to cancel
+    </div>
+</div>
+
+<script>
+// ===== FORM VALIDATION AND ENHANCEMENTS =====
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('exerciseForm');
+    const saveBtn = document.getElementById('saveBtn');
+    const progressBar = document.getElementById('progressBar');
+    const fields = form.querySelectorAll('input, textarea, select');
+    const videoUrlField = form.querySelector('input[name="video_url"]');
+    const videoPreviewContainer = document.getElementById('videoPreviewContainer');
+    const previewPlaceholder = document.getElementById('previewPlaceholder');
+    const descriptionField = form.querySelector('textarea[name="description"]');
+    const charCount = document.getElementById('charCount');
+
+    // ===== PROGRESS BAR UPDATE =====
+    function updateProgress() {
+        let filled = 0;
+        fields.forEach(field => {
+            if (field.value.trim() !== '') {
+                filled++;
+            }
+        });
+        
+        const progress = (filled / fields.length) * 100;
+        progressBar.style.width = progress + '%';
+    }
+
+    // Update progress on input
+    fields.forEach(field => {
+        field.addEventListener('input', updateProgress);
+    });
+
+    // ===== CHARACTER COUNT FOR DESCRIPTION =====
+    if (descriptionField && charCount) {
+        descriptionField.addEventListener('input', function() {
+            const count = this.value.length;
+            charCount.textContent = count + ' / 500 characters';
+            
+            if (count > 450) {
+                charCount.classList.add('warning');
+            } else {
+                charCount.classList.remove('warning');
+            }
+            
+            if (count > 500) {
+                charCount.classList.add('danger');
+                this.value = this.value.substring(0, 500);
+                charCount.textContent = '500 / 500 characters (max)';
+            } else {
+                charCount.classList.remove('danger');
+            }
+        });
+    }
+
+    // ===== YOUTUBE VIDEO PREVIEW =====
+    if (videoUrlField) {
+        videoUrlField.addEventListener('input', function() {
+            const url = this.value;
+            const videoId = extractYouTubeId(url);
+            
+            if (videoId) {
+                const embedHtml = `
+                    <iframe 
+                        width="100%" 
+                        height="270" 
+                        src="https://www.youtube.com/embed/${videoId}"
+                        frameborder="0" 
+                        allowfullscreen
+                        style="border-radius: 12px; box-shadow: 0 10px 25px -8px rgba(0,0,0,0.2);">
+                    </iframe>
+                `;
+                
+                videoPreviewContainer.innerHTML = embedHtml;
+                videoPreviewContainer.style.display = 'block';
+                previewPlaceholder.style.display = 'none';
+            } else {
+                videoPreviewContainer.style.display = 'none';
+                previewPlaceholder.style.display = 'block';
+            }
+        });
+    }
+
+    // Extract YouTube ID from URL
+    function extractYouTubeId(url) {
+        if (!url) return null;
+        
+        const patterns = [
+            /(?:youtube\.com\/watch\?v=)([^&]+)/,
+            /(?:youtu\.be\/)([^?]+)/,
+            /(?:youtube\.com\/embed\/)([^?]+)/
+        ];
+        
+        for (let pattern of patterns) {
+            const match = url.match(pattern);
+            if (match) return match[1];
+        }
+        
+        return null;
+    }
+
+    // ===== FORM VALIDATION =====
+    window.validateForm = function() {
+        let isValid = true;
+        let firstError = null;
+
+        // Required fields validation
+        fields.forEach(field => {
+            if (field.hasAttribute('required') && !field.value.trim()) {
+                field.style.borderColor = '#dc2626';
+                field.style.backgroundColor = '#fef2f2';
+                
+                if (!firstError) {
+                    firstError = field;
+                    isValid = false;
+                }
+                
+                // Add shake animation
+                field.style.animation = 'shake 0.3s ease';
+                setTimeout(() => {
+                    field.style.animation = '';
+                }, 300);
+            } else {
+                field.style.borderColor = '#e2e8f0';
+                field.style.backgroundColor = '#f8fafc';
+            }
+        });
+
+        if (!isValid && firstError) {
+            firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast('Please fill in all required fields', 'error');
+            return false;
+        }
+
+        // Show loading state
+        saveBtn.classList.add('loading');
+        saveBtn.innerHTML = '<i class="fas fa-spinner"></i> Saving...';
+        
+        // Success animation
+        saveBtn.classList.add('save-success');
+        setTimeout(() => {
+            saveBtn.classList.remove('save-success');
+        }, 500);
+
+        showToast('Exercise saved successfully!', 'success');
+        return true;
+    };
+
+    // ===== TOAST NOTIFICATION =====
+    function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.style.position = 'fixed';
+        toast.style.top = '20px';
+        toast.style.right = '20px';
+        toast.style.background = type === 'success' ? '#10b981' : '#dc2626';
+        toast.style.color = 'white';
+        toast.style.padding = '12px 24px';
+        toast.style.borderRadius = '40px';
+        toast.style.boxShadow = '0 10px 25px -5px #00000080';
+        toast.style.zIndex = '9999';
+        toast.style.animation = 'fadeIn 0.3s ease';
+        toast.innerHTML = `
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+            <span style="margin-left: 8px;">${message}</span>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // ===== KEYBOARD SHORTCUTS =====
+    document.addEventListener('keydown', function(e) {
+        // Ctrl/Cmd + S to save
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+            e.preventDefault();
+            form.submit();
+        }
+        
+        // Escape to cancel
+        if (e.key === 'Escape') {
+            window.location.href = "{% url 'exercise_list' %}";
+        }
+    });
+
+    // ===== AUTO-SAVE DRAFT (optional) =====
+    let autoSaveTimer;
+    form.addEventListener('input', function() {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(function() {
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            localStorage.setItem('exerciseDraft', JSON.stringify(data));
+            showToast('Draft saved locally', 'info');
+        }, 2000);
+    });
+
+    // Load draft if exists
+    const draft = localStorage.getItem('exerciseDraft');
+    if (draft) {
+        const data = JSON.parse(draft);
+        fields.forEach(field => {
+            if (data[field.name]) {
+                field.value = data[field.name];
+            }
+        });
+        updateProgress();
+    }
+
+    // Clear draft on successful submission
+    form.addEventListener('submit', function() {
+        localStorage.removeItem('exerciseDraft');
+    });
+
+    // ===== FIELD FOCUS ANIMATIONS =====
+    fields.forEach(field => {
+        field.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'translateX(5px)';
+        });
+        
+        field.addEventListener('blur', function() {
+            this.parentElement.style.transform = '';
+        });
+    });
+
+    // ===== INITIAL PROGRESS =====
+    updateProgress();
+});
+
+// ===== ADDITIONAL STYLES FOR ANIMATIONS =====
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+    
+    @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+</script>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+{% endblock %}

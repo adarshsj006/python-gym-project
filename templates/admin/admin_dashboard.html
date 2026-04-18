@@ -1,0 +1,19 @@
+{% extends 'admin/admin_base.html' %}
+{% load static %}
+
+
+{% block content %}
+
+
+
+<h2>Admin Dashboard</h2>
+
+<p>Total Plans: {{ plans }}</p>
+<p>Total Trainers: {{ trainers }}</p>
+<p>Total Memberships: {{ memberships }}</p>
+
+<a href="{% url 'admin_plan_list' %}">View Plans</a><br>
+<a href="{% url 'admin_trainer_list' %}">View Trainers</a><br>
+<a href="{% url 'admin_memberships' %}">View Memberships</a>
+{% endblock %}
+

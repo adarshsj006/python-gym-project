@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Diet Plans | StrongMan</title>
+
+    <!-- Bootstrap 5 + Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Font Awesome for additional icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+    <style>
+        /* ===== MODERN DESIGN SYSTEM ===== */
+        :root {
+            /* Primary Colors */
+            --primary-50: #eef2ff;
+            --primary-100: #e0e7ff;
+            --primary-200: #c7d2fe;
+            --primary-300: #a5b4fc;
+            --primary-400: #818cf8;
+            --primary-500: #6366f1;
+            --primary-600: #4f46e5;
+            --primary-700: #4338ca;
+            --primary-800: #3730a3;
+            --primary-900: #312e81;
+
+            /* Success Colors */
+            --success-50: #f0fdf4;
+            --success-100: #dcfce7;
+            --success-200: #bbf7d0;
+            --success-300: #86efac;
+            --success-400: #4ade80;
+            --success-500: #22c55e;
+            --success-600: #16a34a;
+            --success-700: #15803d;
+
+            /* Warning Colors */
+            --warning-50: #fffbeb;
+            --warning-100: #fef3c7;
+            --warning-200: #fde68a;
+            --warning-300: #fcd34d;
+            --warning-400: #fbbf24;
+            --warning-500: #f59e0b;
+            --warning-600: #d97706;
+
+            /* Danger Colors */
+            --danger-50: #fef2f2;
+            --danger-100: #fee2e2;
+            --danger-200: #fecaca;
+            --danger-300: #fca5a5;
+            --danger-400: #f87171;
+            --danger-500: #ef4444;
+            --danger-600: #dc2626;
+
+            /* Info Colors */
+            --info-50: #ecfdf5;
+            --info-100: #d1fae5;
+            --info-200: #a7f3d0;
+            --info-300: #6ee7b7;
+            --info-400: #34d399;
+            --info-500: #10b981;
+            --info-600: #059669;
+
+            /* Neutral Colors */
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-success: linear-gradient(135deg, #22c55e, #16a34a);
+            --gradient-warning: linear-gradient(135deg, #f59e0b, #d97706);
+            --gradient-danger: linear-gradient(135deg, #ef4444, #dc2626);
+            --gradient-awesome: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #ec4899 100%);
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+            --shadow-inner: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
+
+            /* Border Radius */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --radius-2xl: 1.5rem;
+            --radius-3xl: 2rem;
+            --radius-full: 9999px;
+
+            /* Transitions */
+            --transition-all: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-transform: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+            /* Spacing */
+            --spacing-1: 0.25rem;
+            --spacing-2: 0.5rem;
+            --spacing-3: 0.75rem;
+            --spacing-4: 1rem;
+            --spacing-5: 1.25rem;
+            --spacing-6: 1.5rem;
+            --spacing-8: 2rem;
+            --spacing-10: 2.5rem;
+            --spacing-12: 3rem;
+            --spacing-16: 4rem;
+        }
+
+        /* ===== BASE STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gradient-primary);
+            min-height: 100vh;
+            padding: var(--spacing-5);
+            transition: var(--transition-all);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== MAIN CARD ===== */
+        .diet-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: var(--radius-3xl);
+            box-shadow: var(--shadow-2xl);
+            transition: var(--transition-all);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .diet-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-awesome);
+            transform: scaleX(0);
+            transition: transform 0.6s ease;
+        }
+
+        .diet-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .diet-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ===== HEADER ===== */
+        .card-header-custom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-6);
+            border-bottom: 1px solid var(--gray-200);
+            background: linear-gradient(135deg, rgba(255,255,255,0.5), rgba(255,255,255,0.2));
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--gradient-awesome);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-3);
+        }
+
+        .page-title i {
+            font-size: 2.2rem;
+            background: var(--gradient-awesome);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ===== DARK MODE TOGGLE ===== */
+        .theme-toggle {
+            width: 45px;
+            height: 45px;
+            border-radius: var(--radius-full);
+            border: 2px solid var(--primary-300);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-all);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(180deg) scale(1.1);
+            border-color: var(--primary-600);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .theme-toggle i {
+            font-size: 1.2rem;
+            color: var(--primary-600);
+            transition: var(--transition-all);
+        }
+
+        /* ===== STATS CARDS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--spacing-4);
+            margin-bottom: var(--spacing-6);
+            padding: var(--spacing-6);
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-4);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-4);
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-all);
+            border: 1px solid var(--gray-200);
+            animation: slideInUp 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-400);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.total { background: var(--gradient-primary); }
+        .stat-icon.breakfast { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+        .stat-icon.lunch { background: linear-gradient(135deg, #34d399, #059669); }
+        .stat-icon.dinner { background: linear-gradient(135deg, #818cf8, #4f46e5); }
+
+        .stat-info h4 {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            margin-bottom: var(--spacing-1);
+        }
+
+        .stat-info .number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            line-height: 1;
+        }
+
+        /* ===== FILTER SECTION ===== */
+        .filter-section {
+            padding: 0 var(--spacing-6) var(--spacing-4);
+        }
+
+        .filter-row {
+            display: flex;
+            gap: var(--spacing-4);
+            flex-wrap: wrap;
+            align-items: center;
+            background: var(--gray-100);
+            padding: var(--spacing-3);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--gray-200);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: var(--spacing-3);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-500);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: var(--spacing-3) var(--spacing-3) var(--spacing-3) var(--spacing-8);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            font-size: 0.95rem;
+            transition: var(--transition-all);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .filter-select {
+            padding: var(--spacing-3) var(--spacing-4);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition-all);
+            background: white;
+            min-width: 150px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-500);
+        }
+
+        .filter-btn {
+            padding: var(--spacing-3) var(--spacing-6);
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-all);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-2);
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* ===== TABLE STYLES ===== */
+        .table-responsive {
+            padding: 0 var(--spacing-6) var(--spacing-6);
+        }
+
+        .table-custom {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 var(--spacing-2);
+        }
+
+        .table-custom thead th {
+            background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: var(--spacing-3) var(--spacing-2);
+            border: none;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .table-custom thead th::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            animation: rotate 10s linear infinite;
+        }
+
+        .table-custom tbody tr {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-all);
+            cursor: pointer;
+            animation: fadeIn 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .table-custom tbody tr:nth-child(1) { animation-delay: 0.1s; }
+        .table-custom tbody tr:nth-child(2) { animation-delay: 0.15s; }
+        .table-custom tbody tr:nth-child(3) { animation-delay: 0.2s; }
+        .table-custom tbody tr:nth-child(4) { animation-delay: 0.25s; }
+        .table-custom tbody tr:nth-child(5) { animation-delay: 0.3s; }
+
+        .table-custom tbody tr:hover {
+            transform: scale(1.02);
+            box-shadow: var(--shadow-xl);
+            background: linear-gradient(135deg, white, var(--primary-50));
+        }
+
+        .table-custom td {
+            padding: var(--spacing-3) var(--spacing-2);
+            vertical-align: middle;
+            border: none;
+            font-size: 0.95rem;
+        }
+
+        /* Meal Icon */
+        .meal-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            background: var(--primary-100);
+            border-radius: var(--radius-full);
+            margin-right: var(--spacing-2);
+            color: var(--primary-600);
+            transition: var(--transition-all);
+        }
+
+        tr:hover .meal-icon {
+            background: var(--gradient-primary);
+            color: white;
+            transform: rotate(360deg);
+        }
+
+        /* Goal Badge */
+        .badge-goal {
+            display: inline-block;
+            padding: var(--spacing-2) var(--spacing-3);
+            background: var(--primary-100);
+            color: var(--primary-700);
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: var(--transition-all);
+        }
+
+        tr:hover .badge-goal {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        /* View Button */
+        .btn-view {
+            padding: var(--spacing-2) var(--spacing-4);
+            background: transparent;
+            border: 2px solid var(--primary-500);
+            color: var(--primary-600);
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: var(--transition-all);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-2);
+        }
+
+        .btn-view:hover {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* ===== MODAL STYLES ===== */
+        .modal-content {
+            border: none;
+            border-radius: var(--radius-2xl);
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-header {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: var(--spacing-5);
+        }
+
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+            opacity: 0.8;
+            transition: var(--transition-all);
+        }
+
+        .modal-header .btn-close:hover {
+            opacity: 1;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: var(--spacing-6);
+        }
+
+        .modal-footer {
+            border: none;
+            padding: var(--spacing-4) var(--spacing-6);
+            background: var(--gray-50);
+        }
+
+        .meal-detail-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-3);
+            padding: var(--spacing-3);
+            background: var(--gray-50);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-3);
+            transition: var(--transition-all);
+        }
+
+        .meal-detail-item:hover {
+            background: var(--primary-50);
+            transform: translateX(5px);
+        }
+
+        .meal-detail-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .meal-detail-content {
+            flex: 1;
+        }
+
+        .meal-detail-label {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            margin-bottom: 2px;
+        }
+
+        .meal-detail-value {
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-12) var(--spacing-6);
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-2xl);
+            color: white;
+            margin: var(--spacing-6);
+            animation: scaleIn 0.6s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .empty-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto var(--spacing-4);
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .empty-state h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-3);
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 400px;
+            margin: 0 auto var(--spacing-4);
+        }
+
+        /* ===== ALERT STYLES ===== */
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: var(--radius-xl);
+            color: var(--warning-700);
+            padding: var(--spacing-4);
+            margin: var(--spacing-6);
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* ===== BACK BUTTON ===== */
+        .back-link {
+            padding: var(--spacing-6);
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .btn-back {
+            padding: var(--spacing-3) var(--spacing-6);
+            background: transparent;
+            border: 2px solid var(--primary-500);
+            color: var(--primary-600);
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            transition: var(--transition-all);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-2);
+            text-decoration: none;
+        }
+
+        .btn-back:hover {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+            transform: translateX(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* ===== DARK MODE ===== */
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        body.dark-mode .diet-card {
+            background: rgba(30, 41, 59, 0.95);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-mode .card-header-custom {
+            border-color: var(--gray-700);
+        }
+
+        body.dark-mode .stat-card {
+            background: var(--gray-800);
+            border-color: var(--gray-700);
+        }
+
+        body.dark-mode .stat-info h4 {
+            color: var(--gray-400);
+        }
+
+        body.dark-mode .stat-info .number {
+            color: var(--gray-100);
+        }
+
+        body.dark-mode .filter-row {
+            background: var(--gray-800);
+            border-color: var(--gray-700);
+        }
+
+        body.dark-mode .search-box input,
+        body.dark-mode .filter-select {
+            background: var(--gray-700);
+            border-color: var(--gray-600);
+            color: var(--gray-200);
+        }
+
+        body.dark-mode .search-box input::placeholder {
+            color: var(--gray-500);
+        }
+
+        body.dark-mode .table-custom tbody tr {
+            background: var(--gray-800);
+        }
+
+        body.dark-mode .table-custom td {
+            color: var(--gray-300);
+        }
+
+        body.dark-mode .meal-icon {
+            background: var(--gray-700);
+            color: var(--primary-400);
+        }
+
+        body.dark-mode .badge-goal {
+            background: var(--gray-700);
+            color: var(--gray-300);
+        }
+
+        body.dark-mode .btn-view {
+            border-color: var(--primary-400);
+            color: var(--primary-400);
+        }
+
+        body.dark-mode .btn-view:hover {
+            color: white;
+        }
+
+        body.dark-mode .modal-content {
+            background: var(--gray-800);
+        }
+
+        body.dark-mode .modal-footer {
+            background: var(--gray-900);
+        }
+
+        body.dark-mode .meal-detail-item {
+            background: var(--gray-700);
+        }
+
+        body.dark-mode .meal-detail-item:hover {
+            background: var(--gray-600);
+        }
+
+        body.dark-mode .meal-detail-value {
+            color: var(--gray-200);
+        }
+
+        body.dark-mode .back-link {
+            border-color: var(--gray-700);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-row {
+                flex-direction: column;
+            }
+
+            .search-box,
+            .filter-select,
+            .filter-btn {
+                width: 100%;
+            }
+
+            .table-custom {
+                font-size: 0.85rem;
+            }
+
+            .table-custom th:nth-child(4),
+            .table-custom td:nth-child(4),
+            .table-custom th:nth-child(5),
+            .table-custom td:nth-child(5),
+            .table-custom th:nth-child(6),
+            .table-custom td:nth-child(6) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 576px) {
+            body {
+                padding: var(--spacing-2);
+            }
+
+            .card-header-custom {
+                flex-direction: column;
+                gap: var(--spacing-3);
+                text-align: center;
+            }
+
+            .table-custom th:nth-child(2),
+            .table-custom td:nth-child(2) {
+                display: none;
+            }
+        }
+
+        /* ===== CUSTOM SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+            border-radius: var(--radius-full);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary-400), var(--primary-600));
+            border-radius: var(--radius-full);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-10">
+                <!-- Main Card -->
+                <div class="card diet-card">
+                    <!-- Header with dark mode toggle -->
+                    <div class="card-header-custom">
+                        <h1 class="page-title">
+                            <i class="bi bi-egg-fried"></i>
+                            My Diet Plans
+                        </h1>
+                        <button class="theme-toggle" id="darkModeToggle" title="Toggle theme">
+                            <i class="bi bi-moon-stars"></i>
+                        </button>
+                    </div>
+
+                    <!-- Conditional content -->
+                    {% if no_profile %}
+                        <div class="alert-warning d-flex align-items-center m-4">
+                            <i class="bi bi-exclamation-triangle-fill fs-1 me-3"></i>
+                            <div>
+                                <h5 class="fw-bold mb-1">Profile Not Found</h5>
+                                <p class="mb-0">No user profile found for this account. Please complete your profile first.</p>
+                            </div>
+                        </div>
+                    {% else %}
+                        {% if diets %}
+                            <!-- Stats Cards -->
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-icon total">
+                                        <i class="bi bi-calendar-check"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h4>Total Plans</h4>
+                                        <div class="number">{{ diets|length }}</div>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon breakfast">
+                                        <i class="bi bi-sunrise"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h4>Breakfast</h4>
+                                        <div class="number">{{ diets|length }}</div>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon lunch">
+                                        <i class="bi bi-sun"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h4>Lunch</h4>
+                                        <div class="number">{{ diets|length }}</div>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon dinner">
+                                        <i class="bi bi-moon-stars"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h4>Dinner</h4>
+                                        <div class="number">{{ diets|length }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Filter Section -->
+                            <div class="filter-section">
+                                <div class="filter-row">
+                                    <div class="search-box">
+                                        <i class="bi bi-search"></i>
+                                        <input type="text" id="searchInput" placeholder="Search by trainer or goal...">
+                                    </div>
+                                    <select class="filter-select" id="goalFilter">
+                                        <option value="all">All Goals</option>
+                                        {% for d in diets %}
+                                            {% ifchanged d.goal %}
+                                                <option value="{{ d.goal|lower }}">{{ d.goal }}</option>
+                                            {% endifchanged %}
+                                        {% endfor %}
+                                    </select>
+                                    <button class="filter-btn" onclick="filterDiets()">
+                                        <i class="bi bi-funnel"></i>
+                                        Apply Filters
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Table responsive wrapper -->
+                            <div class="table-responsive">
+                                <table class="table table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th><i class="bi bi-calendar3 me-2"></i>Date</th>
+                                            <th><i class="bi bi-person-badge me-2"></i>Trainer</th>
+                                            <th><i class="bi bi-trophy me-2"></i>Goal</th>
+                                            <th><i class="bi bi-sunrise me-2"></i>Breakfast</th>
+                                            <th><i class="bi bi-cup-straw me-2"></i>Morning Snack</th>
+                                            <th><i class="bi bi-sun me-2"></i>Lunch</th>
+                                            <th><i class="bi bi-cup-straw me-2"></i>Afternoon Snack</th>
+                                            <th><i class="bi bi-moon-stars me-2"></i>Dinner</th>
+                                            <th><i class="bi bi-cup-straw me-2"></i>Evening Snack</th>
+                                            <th><i class="bi bi-gear me-2"></i>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dietsTableBody">
+                                        {% for d in diets %}
+                                        <tr onclick="openDietModal({{ forloop.counter }})"
+                                            data-trainer="{{ d.trainer.Name|lower }}"
+                                            data-goal="{{ d.goal|lower }}">
+                                            <td>
+                                                <i class="bi bi-calendar3 me-2 text-primary"></i>
+                                                {{ d.date|date:"M d, Y" }}
+                                            </td>
+                                            <td>
+                                                <i class="bi bi-person-badge me-2 text-success"></i>
+                                                {{ d.trainer.Name|default:"—" }}
+                                            </td>
+                                            <td>
+                                                <span class="badge-goal">{{ d.goal|default:"—"|truncatewords:5 }}</span>
+                                            </td>
+                                            <td>
+                                                <span class="meal-icon"><i class="bi bi-sunrise"></i></span>
+                                                {{ d.breakfast|default:"—"|truncatewords:3 }}
+                                            </td>
+                                            <td>
+                                                <span class="meal-icon"><i class="bi bi-cup-straw"></i></span>
+                                                {{ d.middle_food1|default:"—"|truncatewords:3 }}
+                                            </td>
+                                            <td>
+                                                <span class="meal-icon"><i class="bi bi-sun"></i></span>
+                                                {{ d.lunch|default:"—"|truncatewords:3 }}
+                                            </td>
+                                            <td>
+                                                <span class="meal-icon"><i class="bi bi-cup-straw"></i></span>
+                                                {{ d.middle_food2|default:"—"|truncatewords:3 }}
+                                            </td>
+                                            <td>
+                                                <span class="meal-icon"><i class="bi bi-moon-stars"></i></span>
+                                                {{ d.dinner|default:"—"|truncatewords:3 }}
+                                            </td>
+                                            <td>
+                                                <span class="meal-icon"><i class="bi bi-cup-straw"></i></span>
+                                                {{ d.middle_food3|default:"—"|truncatewords:3 }}
+                                            </td>
+                                            <td onclick="event.stopPropagation()">
+                                                <button type="button" class="btn-view" data-bs-toggle="modal" data-bs-target="#dietModal{{ forloop.counter }}">
+                                                    <i class="bi bi-eye"></i>
+                                                    View Details
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Modals for each diet -->
+                            {% for d in diets %}
+                            <div class="modal fade" id="dietModal{{ forloop.counter }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">
+                                                <i class="bi bi-egg-fried me-2"></i>
+                                                Diet Plan Details - {{ d.date|date:"F j, Y" }}
+                                            </h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row">
+                                                <!-- Basic Info -->
+                                                <div class="col-md-6">
+                                                    <div class="meal-detail-item">
+                                                        <div class="meal-detail-icon">
+                                                            <i class="bi bi-calendar3"></i>
+                                                        </div>
+                                                        <div class="meal-detail-content">
+                                                            <div class="meal-detail-label">Date</div>
+                                                            <div class="meal-detail-value">{{ d.date|date:"l, F j, Y" }}</div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="meal-detail-item">
+                                                        <div class="meal-detail-icon">
+                                                            <i class="bi bi-person-badge"></i>
+                                                        </div>
+                                                        <div class="meal-detail-content">
+                                                            <div class="meal-detail-label">Trainer</div>
+                                                            <div class="meal-detail-value">{{ d.trainer.Name }}</div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="meal-detail-item">
+                                                        <div class="meal-detail-icon">
+                                                            <i class="bi bi-trophy"></i>
+                                                        </div>
+                                                        <div class="meal-detail-content">
+                                                            <div class="meal-detail-label">Goal</div>
+                                                            <div class="meal-detail-value">{{ d.goal|default:"Not specified" }}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Meals -->
+                                                <div class="col-md-6">
+                                                    <div class="meal-detail-item">
+                                                        <div class="meal-detail-icon">
+                                                            <i class="bi bi-sunrise"></i>
+                                                        </div>
+                                                        <div class="meal-detail-content">
+                                                            <div class="meal-detail-label">Breakfast</div>
+                                                            <div class="meal-detail-value">{{ d.breakfast|default:"Not specified" }}</div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="meal-detail-item">
+                                                        <div class="meal-detail-icon">
+                                                            <i class="bi bi-cup-straw"></i>
+                                                        </div>
+                                                        <div class="meal-detail-content">
+                                                            <div class="meal-detail-label">Morning Snack</div>
+                                                            <div class="meal-detail-value">{{ d.middle_food1|default:"Not specified" }}</div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="meal-detail-item">
+                                                        <div class="meal-detail-icon">
+                                                            <i class="bi bi-sun"></i>
+                                                        </div>
+                                                        <div class="meal-detail-content">
+                                                            <div class="meal-detail-label">Lunch</div>
+                                                            <div class="meal-detail-value">{{ d.lunch|default:"Not specified" }}</div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="meal-detail-item">
+                                                        <div class="meal-detail-icon">
+                                                            <i class="bi bi-cup-straw"></i>
+                                                        </div>
+                                                        <div class="meal-detail-content">
+                                                            <div class="meal-detail-label">Afternoon Snack</div>
+                                                            <div class="meal-detail-value">{{ d.middle_food2|default:"Not specified" }}</div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="meal-detail-item">
+                                                        <div class="meal-detail-icon">
+                                                            <i class="bi bi-moon-stars"></i>
+                                                        </div>
+                                                        <div class="meal-detail-content">
+                                                            <div class="meal-detail-label">Dinner</div>
+                                                            <div class="meal-detail-value">{{ d.dinner|default:"Not specified" }}</div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="meal-detail-item">
+                                                        <div class="meal-detail-icon">
+                                                            <i class="bi bi-cup-straw"></i>
+                                                        </div>
+                                                        <div class="meal-detail-content">
+                                                            <div class="meal-detail-label">Evening Snack</div>
+                                                            <div class="meal-detail-value">{{ d.middle_food3|default:"Not specified" }}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn-view" data-bs-dismiss="modal">
+                                                <i class="bi bi-check2"></i>
+                                                Close
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+
+                        {% else %}
+                            <!-- No diet plans message -->
+                            <div class="empty-state">
+                                <div class="empty-icon">
+                                    <i class="bi bi-egg-fried"></i>
+                                </div>
+                                <h3>No Diet Plans Yet</h3>
+                                <p>You haven't been assigned any diet plans yet. Check back later or contact your trainer to create a personalized nutrition plan.</p>
+                                <button class="btn-view" onclick="contactTrainer()">
+                                    <i class="bi bi-chat-dots me-2"></i>
+                                    Contact Trainer
+                                </button>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+
+                    <!-- Back link -->
+                    <div class="back-link text-end">
+                        <a href="{% url 'user_schedule_list' %}" class="btn-back">
+                            <i class="bi bi-arrow-left"></i>
+                            Back to Schedules
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ===== DARK MODE TOGGLE =====
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        if (darkModeToggle) {
+            darkModeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                const icon = darkModeToggle.querySelector('i');
+                if (document.body.classList.contains('dark-mode')) {
+                    icon.classList.remove('bi-moon-stars');
+                    icon.classList.add('bi-brightness-high');
+                } else {
+                    icon.classList.remove('bi-brightness-high');
+                    icon.classList.add('bi-moon-stars');
+                }
+
+                // Save preference
+                localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+            });
+
+            // Load saved preference
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark-mode');
+                darkModeToggle.querySelector('i').classList.remove('bi-moon-stars');
+                darkModeToggle.querySelector('i').classList.add('bi-brightness-high');
+            }
+        }
+
+        // ===== FILTER FUNCTIONALITY =====
+        function filterDiets() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const goalFilter = document.getElementById('goalFilter').value;
+
+            const rows = document.querySelectorAll('#dietsTableBody tr');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const trainer = row.dataset.trainer || '';
+                const goal = row.dataset.goal || '';
+
+                let show = true;
+
+                if (searchTerm && !trainer.includes(searchTerm) && !goal.includes(searchTerm)) {
+                    show = false;
+                }
+
+                if (goalFilter !== 'all' && !goal.includes(goalFilter)) {
+                    show = false;
+                }
+
+                if (show) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            showToast(`Showing ${visibleCount} diet plans`, 'info');
+        }
+
+        // ===== SEARCH WITH DEBOUNCE =====
+        let searchTimeout;
+        document.getElementById('searchInput')?.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                filterDiets();
+            }, 300);
+        });
+
+        // ===== MODAL HANDLER =====
+        function openDietModal(modalId) {
+            const modal = new bootstrap.Modal(document.getElementById(`dietModal${modalId}`));
+            modal.show();
+        }
+
+        // ===== CONTACT TRAINER =====
+        function contactTrainer() {
+            showToast('Redirecting to trainer contact...', 'info');
+            setTimeout(() => {
+                window.location.href = '{% url "user_schedule_list" %}';
+            }, 1500);
+        }
+
+        // ===== TOAST NOTIFICATION SYSTEM =====
+        function showToast(message, type = 'success') {
+            // Create toast container if not exists
+            let toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toastContainer';
+                toastContainer.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    z-index: 9999;
+                `;
+                document.body.appendChild(toastContainer);
+            }
+
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                background: white;
+                border-radius: 8px;
+                padding: 12px 20px;
+                margin-bottom: 10px;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                transform: translateX(120%);
+                transition: transform 0.3s ease;
+                border-left: 4px solid ${type === 'success' ? '#22c55e' : type === 'warning' ? '#f59e0b' : '#3b82f6'};
+                min-width: 300px;
+            `;
+
+            const icons = {
+                success: 'bi-check-circle-fill text-success',
+                warning: 'bi-exclamation-triangle-fill text-warning',
+                info: 'bi-info-circle-fill text-info'
+            };
+
+            toast.innerHTML = `
+                <i class="bi ${icons[type]} fs-4"></i>
+                <div style="flex: 1;">
+                    <div style="font-weight: 600; margin-bottom: 2px;">${type.charAt(0).toUpperCase() + type.slice(1)}</div>
+                    <div style="font-size: 0.875rem; color: #6b7280;">${message}</div>
+                </div>
+                <i class="bi bi-x" style="cursor: pointer; color: #9ca3af;" onclick="this.parentElement.remove()"></i>
+            `;
+
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => toast.style.transform = 'translateX(0)', 10);
+            setTimeout(() => {
+                toast.style.transform = 'translateX(120%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        // ===== KEYBOARD SHORTCUTS =====
+        document.addEventListener('keydown', (e) => {
+            // Ctrl + F for search
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+                showToast('Search activated', 'info');
+            }
+
+            // Escape to clear search
+            if (e.key === 'Escape') {
+                document.getElementById('searchInput').value = '';
+                filterDiets();
+            }
+
+            // Ctrl + D for dark mode
+            if (e.ctrlKey && e.key === 'd') {
+                e.preventDefault();
+                darkModeToggle.click();
+            }
+        });
+
+        // ===== ANIMATIONS ON SCROLL =====
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.table-custom tbody tr').forEach(row => {
+            observer.observe(row);
+        });
+
+        // ===== RIPPLE EFFECT =====
+        const buttons = document.querySelectorAll('.btn-view, .filter-btn, .btn-back');
+        buttons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                ripple.style.cssText = `
+                    position: absolute;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.5);
+                    transform: scale(0);
+                    animation: ripple 0.6s linear;
+                    pointer-events: none;
+                `;
+
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+
+                this.style.position = 'relative';
+                this.appendChild(ripple);
+
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // Add ripple animation style
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

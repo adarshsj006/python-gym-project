@@ -1,0 +1,39 @@
+{% extends 'user/user_base.html' %}
+{% load static %}
+{% block content %}
+
+<h2>Workout Progress</h2>
+
+<canvas id="progressChart"></canvas>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const labels = {{ labels|safe }};
+const data = {{ weights|safe }};
+
+const ctx = document.getElementById('progressChart');
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Weight Progress (kg)',
+            data: data,
+            borderWidth: 2,
+            tension: 0.3
+        }]
+    },
+    options: {
+        responsive: true
+    }
+});
+
+</script>
+
+{% endblock %}

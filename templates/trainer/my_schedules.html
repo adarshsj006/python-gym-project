@@ -1,0 +1,58 @@
+<!-- templates/trainer/my_schedules.html -->
+{% extends 'trainer/trainer_base.html' %}
+
+{% block title %}My Schedules{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>📅 My Schedules</h2>
+            <p class="text-muted">Your upcoming training sessions</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    {% if schedules %}
+    <div class="row">
+        {% for schedule in schedules %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <span class="badge bg-primary">{{ schedule.get_session_type_display }}</span>
+                    <span class="badge bg-{% if schedule.price_type == 'free' %}success{% else %}warning{% endif %}">
+                        {% if schedule.price_type == 'free' %}FREE{% else %}₹{{ schedule.price }}{% endif %}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ schedule.title }}</h5>
+                    <ul class="list-unstyled">
+                        <li><strong>Date:</strong> {{ schedule.date_of_schedule }}</li>
+                        <li><strong>Time:</strong> {{ schedule.start_time }} - {{ schedule.end_time }}</li>
+                        <li><strong>Location:</strong> {{ schedule.location }}</li>
+                        <li>
+                            <strong>Slots:</strong>
+                            <span class="badge bg-{% if schedule.slots_left > 0 %}success{% else %}danger{% endif %}">
+                                {{ schedule.slots_left }} / {{ schedule.total_sessions }}
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'trainer_schedule_bookings' schedule.id %}" class="btn btn-outline-primary btn-sm">
+                        View Bookings ({{ schedule.booked_slots }})
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">No upcoming schedules.</div>
+    {% endif %}
+</div>
+{% endblock %}

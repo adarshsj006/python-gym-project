@@ -1,0 +1,549 @@
+{% extends 'trainer/trainer_base.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-color: #ff6b6b;
+        --secondary-color: #4ecdc4;
+        --dark-bg: #1a1a2e;
+        --card-bg: #16213e;
+        --text-light: #ffffff;
+        --text-gray: #a0a0a0;
+        --border-color: #0f3460;
+        --success-color: #4caf50;
+        --warning-color: #ff9800;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--dark-bg);
+        color: var(--text-light);
+    }
+
+    /* Plan Header */
+    .plan-header {
+        background: linear-gradient(135deg, var(--card-bg), var(--dark-bg));
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid var(--border-color);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .plan-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    }
+
+    .plan-title-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .plan-name {
+        font-size: 2.5rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: bold;
+    }
+
+    .plan-badge {
+        background: rgba(78, 205, 196, 0.1);
+        color: var(--secondary-color);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        border: 1px solid var(--secondary-color);
+    }
+
+    .plan-description {
+        color: var(--text-gray);
+        line-height: 1.6;
+        font-size: 1.1rem;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 10px;
+        margin: 1rem 0;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin: 2rem 0;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 0.95rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary-color), #ff8787);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: var(--text-light);
+        border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+        background: var(--card-bg);
+        border-color: var(--primary-color);
+        transform: translateX(-5px);
+    }
+
+    /* Day Cards */
+    .days-container {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        margin: 2rem 0;
+    }
+
+    .day-card {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 1.5rem;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+    .day-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(255, 107, 107, 0.15);
+        border-color: var(--primary-color);
+    }
+
+    .day-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .day-title {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .day-number {
+        background: var(--primary-color);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+
+    .day-name {
+        font-size: 1.5rem;
+        color: var(--text-light);
+    }
+
+    .add-exercise-btn {
+        background: transparent;
+        color: var(--secondary-color);
+        border: 1px solid var(--secondary-color);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .add-exercise-btn:hover {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+    /* Exercises Table */
+    .exercises-table-container {
+        overflow-x: auto;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .exercises-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .exercises-table th {
+        background: rgba(255, 107, 107, 0.1);
+        color: var(--primary-color);
+        padding: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.85rem;
+    }
+
+    .exercises-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-gray);
+    }
+
+    .exercises-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .exercises-table tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--text-light);
+    }
+
+    .exercise-name {
+        color: var(--text-light);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .exercise-name i {
+        color: var(--primary-color);
+    }
+
+    .sets-reps-badge {
+        background: rgba(78, 205, 196, 0.1);
+        color: var(--secondary-color);
+        padding: 0.25rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        display: inline-block;
+    }
+
+    .rest-badge {
+        background: rgba(255, 152, 0, 0.1);
+        color: var(--warning-color);
+        padding: 0.25rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        display: inline-block;
+    }
+
+    .empty-exercises {
+        text-align: center;
+        padding: 3rem !important;
+        color: var(--text-gray);
+        font-style: italic;
+    }
+
+    .empty-exercises i {
+        font-size: 3rem;
+        color: var(--border-color);
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    /* Progress Bar */
+    .plan-progress {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+
+    .progress-label {
+        display: flex;
+        justify-content: space-between;
+        color: var(--text-gray);
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-bar {
+        height: 8px;
+        background: var(--border-color);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+
+    /* Animation */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .day-card {
+        animation: fadeIn 0.5s ease forwards;
+    }
+
+    .day-card:nth-child(2) { animation-delay: 0.1s; }
+    .day-card:nth-child(3) { animation-delay: 0.2s; }
+    .day-card:nth-child(4) { animation-delay: 0.3s; }
+    .day-card:nth-child(5) { animation-delay: 0.4s; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .plan-title-section {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .plan-name {
+            font-size: 2rem;
+        }
+
+        .day-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<!-- Plan Header -->
+<div class="plan-header">
+    <div class="plan-title-section">
+        <h1 class="plan-name">
+            <i class="fas fa-dumbbell" style="margin-right: 15px;"></i>
+            {{ plan.name }}
+        </h1>
+        <span class="plan-badge">
+            <i class="far fa-calendar-alt"></i> {{ plan.duration_weeks }} weeks
+        </span>
+    </div>
+
+    {% if plan.description %}
+    <div class="plan-description">
+        <i class="fas fa-quote-left" style="color: var(--primary-color); opacity: 0.5; margin-right: 10px;"></i>
+        {{ plan.description }}
+    </div>
+    {% endif %}
+
+    <!-- Plan Progress -->
+    {% if days %}
+    <div class="plan-progress">
+        <div class="progress-label">
+            <span><i class="fas fa-check-circle" style="color: var(--secondary-color);"></i> Progress</span>
+            <span>{{ days|length }} Days • {{ total_exercises|default:"0" }} Exercises</span>
+        </div>
+        <div class="progress-bar">
+            {% with completed_days=days|length %}
+            {% with progress=completed_days|floatformat:0 %}
+            <div class="progress-fill" style="width: {{ progress }}%"></div>
+            {% endwith %}
+            {% endwith %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Action Buttons -->
+<div class="action-buttons">
+    <a href="{% url 'add_workout_day' plan.id %}" class="btn btn-primary">
+        <i class="fas fa-plus-circle"></i> Add Workout Day
+    </a>
+    <a href="{% url 'plan_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Plans
+    </a>
+</div>
+
+<!-- Days Container -->
+{% if days %}
+<div class="days-container">
+    {% for day in days %}
+    <div class="day-card">
+        <div class="day-header">
+            <div class="day-title">
+                <div class="day-number">{{ day.day_number }}</div>
+                <h3 class="day-name">{{ day.title }}</h3>
+            </div>
+            <a href="{% url 'add_exercise' day.id %}" class="add-exercise-btn">
+                <i class="fas fa-plus-circle"></i> Add Exercise
+            </a>
+        </div>
+
+        <!-- Exercises Table -->
+        <div class="exercises-table-container">
+            <table class="exercises-table">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-running" style="margin-right: 5px;"></i> Exercise</th>
+                        <th><i class="fas fa-layer-group"></i> Sets</th>
+                        <th><i class="fas fa-redo-alt"></i> Reps</th>
+                        <th><i class="fas fa-hourglass-half"></i> Rest</th>
+                        <th><i class="fas fa-hourglass-half"></i> action</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ex in day.exercises.all %}
+                    <tr>
+                        <td class="exercise-name">
+                            <i class="fas fa-dot-circle"></i>
+                            {{ ex.exercise.name }}
+                        </td>
+                        <td>
+                            <span class="sets-reps-badge">
+                                <i class="fas fa-layer-group"></i> {{ ex.sets }}x
+                            </span>
+                        </td>
+                        <td>
+                            <span class="sets-reps-badge">
+                                <i class="fas fa-redo-alt"></i> {{ ex.reps }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="rest-badge">
+                                <i class="fas fa-hourglass-half"></i> {{ ex.rest_time }}s
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if not is_assigned %}
+                            <a href="{% url 'delete_workout_exercise' ex.id %}" style="color:red;">
+                            Delete
+                            </a>
+    {% else %}
+        <span style="color:gray;">Locked</span>
+    {% endif %}
+</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="empty-exercises">
+                            <i class="fas fa-dumbbell"></i>
+                            <p>No exercises added yet</p>
+                            <small style="color: var(--text-gray);">Click "Add Exercise" to get started</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Exercise Stats -->
+        {% if day.exercises.all %}
+        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); display: flex; gap: 1rem; flex-wrap: wrap;">
+            <span style="color: var(--text-gray);">
+                <i class="fas fa-weight-hanging" style="color: var(--primary-color);"></i>
+                Total Exercises: {{ day.exercises.all|length }}
+            </span>
+            <span style="color: var(--text-gray);">
+                <i class="fas fa-clock" style="color: var(--secondary-color);"></i>
+                Est. Time: {{ day.exercises.all|length|add:"2" }}0 min
+            </span>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<!-- Empty State -->
+<div style="text-align: center; padding: 4rem 2rem; background: var(--card-bg); border-radius: 20px; border: 1px solid var(--border-color);">
+    <i class="fas fa-calendar-plus" style="font-size: 4rem; color: var(--border-color); margin-bottom: 1rem;"></i>
+    <h3 style="color: var(--text-light); margin-bottom: 1rem;">No Workout Days Yet</h3>
+    <p style="color: var(--text-gray); margin-bottom: 2rem;">Start building your workout plan by adding your first training day.</p>
+    <a href="{% url 'add_workout_day' plan.id %}" class="btn btn-primary" style="display: inline-flex;">
+        <i class="fas fa-plus-circle"></i> Add Your First Workout Day
+    </a>
+</div>
+{% endif %}
+
+<!-- Quick Tips -->
+<div style="margin-top: 2rem; padding: 1rem; background: rgba(255, 107, 107, 0.05); border-radius: 10px; border-left: 4px solid var(--primary-color);">
+    <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        <i class="fas fa-lightbulb" style="color: var(--warning-color); font-size: 1.5rem;"></i>
+        <span style="color: var(--text-gray);">Pro Tip: Organize your workouts by muscle groups for better results. Click "Add Workout Day" to create a new training session.</span>
+    </div>
+</div>
+
+<script>
+    // Add interactive tooltips
+    document.querySelectorAll('.sets-reps-badge, .rest-badge').forEach(badge => {
+        badge.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.05)';
+            this.style.transition = 'transform 0.2s ease';
+        });
+
+        badge.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+        });
+    });
+
+    // Calculate and display total exercises
+    const totalExercises = document.querySelectorAll('.exercise-name').length;
+    if (totalExercises > 0) {
+        const progressFill = document.querySelector('.progress-fill');
+        if (progressFill) {
+            // You can customize this logic based on your needs
+            const percentage = Math.min(100, (totalExercises / 20) * 100);
+            progressFill.style.width = percentage + '%';
+        }
+    }
+</script>
+
+{% endblock %}

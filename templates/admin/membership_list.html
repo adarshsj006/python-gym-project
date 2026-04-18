@@ -1,0 +1,51 @@
+<!-- templates/admin/membership_list.html -->
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}All Memberships{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">All Memberships</h2>
+
+    {% if memberships %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>User</th>
+                    <th>Plan</th>
+                    <th>Status</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Payment</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in memberships %}
+                <tr>
+                    <td>{{ m.user.username }}</td>
+                    <td>{{ m.plan.name }}</td>
+                    <td>
+                        <span class="badge bg-{% if m.status == 'active' %}success{% elif m.status == 'pending' %}warning{% else %}secondary{% endif %}">
+                            {{ m.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ m.start_date|default:"-" }}</td>
+                    <td>{{ m.end_date|default:"-" }}</td>
+                    <td>
+                        {% if m.payment %}
+                            <code>{{ m.payment.payment_id }}</code>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">No memberships found.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Booking Management - Admin{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+    <h2><i class="bi bi-bookmark-check"></i> Booking Management</h2>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="0" {% if current_filters.status == '0' %}selected{% endif %}>Pending</option>
+                    <option value="1" {% if current_filters.status == '1' %}selected{% endif %}>Confirmed</option>
+                    <option value="2" {% if current_filters.status == '2' %}selected{% endif %}>Cancelled</option>
+                    <option value="3" {% if current_filters.status == '3' %}selected{% endif %}>Completed</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Session Type</label>
+                <select name="session_type" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="pt" {% if current_filters.session_type == 'pt' %}selected{% endif %}>PT</option>
+                    <option value="group" {% if current_filters.session_type == 'group' %}selected{% endif %}>Group</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date From</label>
+                <input type="date" name="date_from" class="form-control" value="{{ current_filters.date_from }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date To</label>
+                <input type="date" name="date_to" class="form-control" value="{{ current_filters.date_to }}">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel"></i> Apply Filters
+                </button>
+                <a href="{% url 'admin_booking_management' %}" class="btn btn-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bookings Table -->
+<div class="card">
+    <div class="card-body">
+        {% if bookings %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Session</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Trainer</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Booked At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>#{{ booking.id }}</td>
+                        <td>{{ booking.user.username }}</td>
+                        <td>{{ booking.schedule.title }}</td>
+                        <td>
+                            {% if booking.schedule.session_type == 'pt' %}
+                                <span class="badge bg-success">PT</span>
+                            {% else %}
+                                <span class="badge bg-primary">Group</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ booking.schedule.date }}</td>
+                        <td>{{ booking.schedule.trainer.Name }}</td>
+                        <td>
+                            {% if booking.status == 0 %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% elif booking.status == 1 %}
+                                <span class="badge bg-success">Confirmed</span>
+                            {% elif booking.status == 2 %}
+                                <span class="badge bg-danger">Cancelled</span>
+                            {% else %}
+                                <span class="badge bg-info">Completed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if booking.schedule.price_type == 'free' %}
+                                <span class="badge bg-success">FREE</span>
+                            {% else %}
+                                {% if booking.payment_status %}
+                                    <span class="badge bg-success">Paid</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Unpaid</span>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                        <td>{{ booking.booked_at|date:"M d, Y g:i A" }}</td>
+                        <td>
+                            <form method="post" action="{% url 'admin_update_booking' booking.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <div class="btn-group btn-group-sm">
+                                    <button type="submit" name="action" value="confirm" class="btn btn-success" title="Confirm">
+                                        <i class="bi bi-check"></i>
+                                    </button>
+                                    <button type="submit" name="action" value="cancel" class="btn btn-danger" title="Cancel">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                    <button type="submit" name="action" value="complete" class="btn btn-info" title="Complete">
+                                        <i class="bi bi-check-all"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No bookings found.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

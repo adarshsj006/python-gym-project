@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sign In</title>
+
+<style>
+/* RESET */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Open Sans', sans-serif;
+}
+
+/* THEME VARIABLES */
+:root {
+    --bg-dark: #020b1a;
+    --card-bg: rgba(255,255,255,0.08);
+    --primary: #e63946;
+    --text: #ffffff;
+}
+
+body.light {
+    --bg-dark: #f2f4f8;
+    --card-bg: #ffffff;
+    --text: #020b1a;
+}
+
+/* BODY */
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a1a33, var(--bg-dark));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text);
+    transition: 0.4s ease;
+}
+
+/* CARD */
+.cont {
+    width: 100%;
+    max-width: 420px;
+    padding: 45px 40px;
+    border-radius: 20px;
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    animation: slideIn 1s ease;
+}
+
+@keyframes slideIn {
+    from {opacity:0; transform: translateY(30px);}
+    to {opacity:1; transform: translateY(0);}
+}
+
+/* HEADER */
+h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 28px;
+}
+
+/* FLOATING INPUT */
+.field {
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.field input {
+    width: 100%;
+    padding: 12px 10px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid rgba(255,255,255,0.4);
+    color: var(--text);
+    font-size: 16px;
+}
+
+.field label {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #bbb;
+    pointer-events: none;
+    transition: 0.3s ease;
+}
+
+.field input:focus,
+.field input:valid {
+    border-bottom-color: var(--primary);
+}
+
+.field input:focus + label,
+.field input:valid + label {
+    top: -6px;
+    font-size: 12px;
+    color: var(--primary);
+}
+
+/* PASSWORD TOGGLE */
+.toggle-pass {
+    position: absolute;
+    right: 10px;
+    top: 14px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--primary);
+}
+
+/* FORGOT */
+.forgot-pass {
+    text-align: right;
+    font-size: 12px;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.forgot-pass:hover {
+    color: var(--primary);
+}
+
+/* BUTTON */
+button {
+    width: 100%;
+    height: 45px;
+    border-radius: 30px;
+    border: none;
+    background: linear-gradient(135deg, #e63946, #b5172c);
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    box-shadow: 0 10px 25px rgba(230,57,70,0.6);
+    transform: translateY(-2px);
+}
+
+/* SIGN UP */
+.text-center {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.text-center a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* MESSAGES */
+.messages {
+    margin-top: 15px;
+    text-align: center;
+    color: #4cff7a;
+    font-size: 14px;
+}
+
+/* THEME TOGGLE */
+.theme-toggle {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #fff;
+}
+
+/* RESPONSIVE */
+@media (max-width: 480px) {
+    .cont {
+        padding: 35px 25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="theme-toggle" onclick="toggleTheme()">🌓 Theme</div>
+          {% block content %}
+
+<form method="post">
+{% csrf_token %}
+
+<div class="cont">
+    <h2>Welcome Back</h2>
+
+    <div class="field">
+        <input type="text" name="uname" required>
+        <label>Username</label>
+    </div>
+
+    <div class="field">
+        <input id="password" type="password" name="pass" required>
+        <label>Password</label>
+        <span class="toggle-pass" onclick="togglePassword()">Show</span>
+    </div>
+
+    <div class="forgot-pass">Forgot password?</div>
+
+    <button type="submit">Sign In</button>
+
+    <div class="messages">
+        {% for message in messages %}
+            {{ message }}
+        {% endfor %}
+    </div>
+
+    <div class="text-center">
+        Don’t have an account?
+        <a href="{%url 'signup'%}">Sign up</a>
+    </div>
+
+</div>
+</form>
+          {% endblock %}
+
+<script>
+function togglePassword() {
+    const p = document.getElementById("password");
+    p.type = p.type === "password" ? "text" : "password";
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,549 @@
+{% extends 'trainer/trainer_base.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #b30000;
+        --primary-dark: #8b0000;
+        --primary-light: #ff4d4d;
+        --secondary: #ff8c00;
+        --dark: #0a0a0a;
+        --darker: #000000;
+        --card-bg: #0f0f0f;
+        --light: #ffffff;
+        --gray: #a0a0a0;
+        --border: #333333;
+        --success: #28a745;
+        --warning: #ffc107;
+        --danger: #dc3545;
+        --gradient-primary: linear-gradient(135deg, #b30000, #ff4d4d);
+        --gradient-secondary: linear-gradient(135deg, #ff8c00, #ff4d4d);
+        --card-shadow: 0 10px 30px rgba(179, 0, 0, 0.2);
+    }
+
+    /* Main Container */
+    .plans-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+    }
+
+    /* Header Section */
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .header-card {
+        background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+        border: 1px solid var(--primary);
+        border-radius: 20px;
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+    }
+
+    .header-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient-primary);
+    }
+
+    .header-card::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(179,0,0,0.1) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .header-icon {
+        width: 70px;
+        height: 70px;
+        background: var(--gradient-primary);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+        box-shadow: 0 10px 20px rgba(179, 0, 0, 0.3);
+    }
+
+    .header-text h2 {
+        font-family: 'Oswald', sans-serif;
+        font-size: 2.2rem;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .header-stats {
+        display: flex;
+        gap: 2rem;
+        margin-top: 1rem;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .stat-item i {
+        color: var(--primary);
+        font-size: 1.2rem;
+    }
+
+    .stat-item span {
+        color: var(--gray);
+        font-size: 0.95rem;
+    }
+
+    .stat-item strong {
+        color: var(--light);
+        font-size: 1.2rem;
+        margin-left: 0.3rem;
+    }
+
+    /* Action Button */
+    .action-section {
+        margin: 2rem 0;
+    }
+
+    .btn-create {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 1rem 2rem;
+        background: var(--gradient-primary);
+        color: white;
+        text-decoration: none;
+        border-radius: 12px;
+        font-family: 'Oswald', sans-serif;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(179, 0, 0, 0.3);
+        border: none;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-create::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    .btn-create:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    .btn-create:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(179, 0, 0, 0.5);
+    }
+
+    .btn-create i {
+        font-size: 1.2rem;
+    }
+
+    /* Table Container */
+    .table-container {
+        background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+        border: 1px solid var(--primary);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+        margin: 2rem 0;
+    }
+
+    .table-header {
+        background: linear-gradient(135deg, #b30000, #ff4d4d);
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .table-header i {
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .table-header h3 {
+        font-family: 'Oswald', sans-serif;
+        font-size: 1.5rem;
+        color: white;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        padding: 1.5rem;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        background: rgba(179, 0, 0, 0.2);
+        color: var(--primary-light);
+        font-family: 'Oswald', sans-serif;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 2px solid var(--primary);
+    }
+
+    td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--light);
+    }
+
+    tbody tr {
+        transition: all 0.3s ease;
+    }
+
+    tbody tr:hover {
+        background: rgba(179, 0, 0, 0.1);
+    }
+
+    /* Plan Name */
+    .plan-name {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .plan-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--gradient-primary);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .plan-name-text {
+        font-weight: 600;
+        color: white;
+        font-size: 1.1rem;
+    }
+
+    /* Duration Badge */
+    .duration-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: rgba(255, 140, 0, 0.1);
+        border: 1px solid var(--secondary);
+        border-radius: 50px;
+        color: var(--secondary);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .duration-badge i {
+        font-size: 0.8rem;
+        color: var(--secondary);
+    }
+
+    /* View Button */
+    .view-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1.2rem;
+        background: transparent;
+        border: 2px solid var(--primary);
+        color: var(--primary);
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .view-btn:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(179, 0, 0, 0.3);
+    }
+
+    .view-btn i {
+        font-size: 0.9rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--gray);
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        color: var(--border);
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state .btn-create {
+        display: inline-flex;
+    }
+
+    /* Loading State */
+    .loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        backdrop-filter: blur(5px);
+    }
+
+    .loading.active {
+        display: flex;
+    }
+
+    .spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid #333;
+        border-top: 3px solid var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .plans-container {
+            padding: 0 1rem;
+        }
+
+        .header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .header-stats {
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .btn-create {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .table-wrapper {
+            padding: 1rem;
+        }
+
+        th, td {
+            padding: 0.8rem;
+        }
+
+        .plan-name {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<!-- Loading Overlay -->
+<div class="loading" id="loading">
+    <div style="text-align: center;">
+        <div class="spinner"></div>
+        <div style="color: var(--primary); margin-top: 1rem; font-family: 'Oswald', sans-serif;">LOADING...</div>
+    </div>
+</div>
+
+<div class="plans-container">
+    <!-- Header Card -->
+    <div class="page-header">
+        <div class="header-card">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-dumbbell"></i>
+                </div>
+                <div class="header-text">
+                    <h2>My Workout Plans</h2>
+                    <div class="header-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>Total Plans: <strong>{{ plans|length }}</strong></span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Total Weeks: <strong>{{ plans|length|add:"4" }}</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Button -->
+    <div class="action-section">
+        <a href="{% url 'create_workout_plan' %}" class="btn-create" onclick="showLoading(event, 'Creating workout plan...')">
+            <i class="fas fa-plus-circle"></i>
+            CREATE NEW PLAN
+        </a>
+    </div>
+
+    <!-- Plans Table -->
+    <div class="table-container">
+        <div class="table-header">
+            <i class="fas fa-list"></i>
+            <h3>WORKOUT PLANS</h3>
+        </div>
+
+        <div class="table-wrapper">
+            {% if plans %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>PLAN NAME</th>
+                        <th>DURATION</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for plan in plans %}
+                    <tr>
+                        <td>
+                            <div class="plan-name">
+                                <div class="plan-icon">
+                                    <i class="fas fa-dumbbell"></i>
+                                </div>
+                                <span class="plan-name-text">{{ plan.name }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="duration-badge">
+                                <i class="fas fa-clock"></i>
+                                {{ plan.duration_weeks }} Week{{ plan.duration_weeks|pluralize }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'plan_detail' plan.id %}" class="view-btn" onclick="showLoading(event, 'Loading plan details...')">
+                                <i class="fas fa-eye"></i>
+                                VIEW DETAILS
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-clipboard-list"></i>
+                <p>No workout plans yet. Create your first plan to get started!</p>
+                <a href="{% url 'create_workout_plan' %}" class="btn-create" style="display: inline-flex;" onclick="showLoading(event, 'Creating workout plan...')">
+                    <i class="fas fa-plus-circle"></i>
+                    CREATE YOUR FIRST PLAN
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Show loading function
+    function showLoading(event, message = 'Loading...') {
+        event.preventDefault();
+        const link = event.currentTarget.href;
+
+        const loadingText = document.querySelector('.loading div:last-child');
+        if (loadingText) {
+            loadingText.textContent = message;
+        }
+
+        document.getElementById('loading').classList.add('active');
+
+        setTimeout(() => {
+            window.location.href = link;
+        }, 500);
+    }
+
+    // Django messages
+    {% if messages %}
+        {% for message in messages %}
+            {% if message.tags == 'success' %}
+                alert('{{ message }}');
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    // Keyboard shortcut: Ctrl+N for new plan
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+            e.preventDefault();
+            window.location.href = "{% url 'create_workout_plan' %}";
+        }
+    });
+</script>
+
+{% endblock %}

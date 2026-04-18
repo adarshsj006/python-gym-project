@@ -1,0 +1,19 @@
+<h2>All User Memberships</h2>
+
+<table border="1">
+<tr>
+<th>User</th>
+<th>Plan</th>
+<th>Status</th>
+<th>End Date</th>
+</tr>
+
+{% for m in memberships %}
+<tr>
+<td>{{ m.user.username }}</td>
+<td>{{ m.plan.name }}</td>
+<td>{{ m.status }}</td>
+<td>{{ m.end_date }}</td>
+</tr>
+{% endfor %}
+</table>

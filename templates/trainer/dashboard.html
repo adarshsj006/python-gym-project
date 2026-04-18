@@ -1,0 +1,749 @@
+{% extends "trainer/trainer_base.html" %}
+
+{% block content %}
+{% load static %}
+
+<style>
+    /* Preserving your exact CSS - only adding interaction enhancements */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+        background: #f4f7fc;   /* soft off-white background */
+        color: #1e293b;          /* dark slate (blackish) */
+        min-height: 100vh;
+        padding: 30px 20px;
+    }
+
+    .container {
+        max-width: 1320px;
+        margin: 0 auto;
+    }
+
+    /* ===== HEADER ===== */
+    .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+    .header-title h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #FFFFFF;          /* near black */
+        margin-bottom: 0.25rem;
+    }
+    .header-title {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+    .header-title p {
+        color: #475569;
+        font-weight: 500;
+    }
+    .header-actions .btn-primary {
+        background: #2563eb;       /* solid blue */
+        color: white;
+        padding: 12px 28px;
+        border-radius: 40px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        border: none;
+        box-shadow: 0 8px 18px -8px #1e4f8a80;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+    .header-actions .btn-primary:hover {
+        background: #1d4ed8;
+        transform: translateY(-3px);
+        box-shadow: 0 15px 25px -10px #2563eb;
+    }
+    /* Interactive addition - ripple effect */
+    .header-actions .btn-primary:active {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 15px -8px #2563eb;
+    }
+    .badge-danger {
+        background: #dc2626;        /* red */
+        color: white;
+        padding: 4px 10px;
+        border-radius: 40px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-left: 8px;
+        animation: pulse 2s infinite;
+    }
+
+    /* ===== STAT CARDS (white, blue/red accents) ===== */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-bottom: 40px;
+    }
+    .stat-card {
+        background: #ffffff;
+        border-radius: 28px;
+        padding: 28px 20px 20px;
+        box-shadow: 0 12px 30px -10px rgba(0, 50, 100, 0.1);
+        border: 1px solid #e9edf4;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        cursor: default;
+        position: relative;
+        overflow: hidden;
+    }
+    .stat-card:hover {
+        border-color: #2563eb;
+        box-shadow: 0 20px 30px -12px rgba(37, 99, 235, 0.15);
+        transform: translateY(-5px) scale(1.02);
+    }
+    /* Interactive addition - shine effect */
+    .stat-card::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+        transform: rotate(45deg);
+        transition: transform 0.6s ease;
+        pointer-events: none;
+    }
+    .stat-card:hover::after {
+        transform: rotate(45deg) translate(50%, 50%);
+    }
+    .stat-card .card-body {
+        text-align: center;
+        padding-bottom: 20px;
+    }
+    .stat-card .display-4 {
+        font-size: 3.2rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.2;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        transition: all 0.3s ease;
+    }
+    .stat-card:hover .display-4 {
+        transform: scale(1.1);
+        color: #2563eb;
+    }
+    .stat-card h5 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin: 8px 0 4px;
+        transition: color 0.3s ease;
+    }
+    .stat-card:hover h5 {
+        color: #2563eb;
+    }
+    .stat-card p {
+        color: #475569;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    .card-footer {
+        margin-top: auto;
+        background: transparent;
+        border-top: 1px solid #edf2f7;
+        padding: 16px 0 0;
+    }
+    .card-footer .btn-dark {
+        background: #0f172a;       /* almost black */
+        color: white;
+        padding: 12px 16px;
+        border-radius: 40px;
+        text-decoration: none;
+        font-weight: 600;
+        display: block;
+        text-align: center;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    .card-footer .btn-dark:hover {
+        background: #1e293b;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -8px #0f172a;
+    }
+    .card-footer .btn-dark:active {
+        transform: translateY(0);
+    }
+    .card-footer .btn-light {
+        background: white;
+        color: #0f172a;
+        border: 2px solid #e2e8f0;
+        padding: 12px 16px;
+        border-radius: 40px;
+        text-decoration: none;
+        font-weight: 600;
+        display: block;
+        text-align: center;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    .card-footer .btn-light:hover {
+        background: #f8fafc;
+        border-color: #2563eb;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -8px #2563eb;
+    }
+    .card-footer .btn-light:active {
+        transform: translateY(0);
+    }
+
+    /* Icon animations */
+    .stat-card:nth-child(1) .card-body i { color: #2563eb; transition: all 0.3s ease; }
+    .stat-card:nth-child(2) .card-body i { color: #2563eb; transition: all 0.3s ease; }
+    .stat-card:nth-child(3) .card-body i { color: #dc2626; transition: all 0.3s ease; }
+
+    .stat-card:hover .card-body i {
+        transform: scale(1.2) rotate(360deg);
+    }
+
+    /* ===== QUICK ACTIONS CARD ===== */
+    .quick-actions-card {
+        background: white;
+        border-radius: 28px;
+        border: 1px solid #e9edf4;
+        padding: 24px;
+        margin-bottom: 40px;
+        box-shadow: 0 8px 20px -10px rgba(0,0,0,0.04);
+        transition: all 0.3s ease;
+    }
+    .quick-actions-card:hover {
+        box-shadow: 0 15px 30px -10px rgba(37, 99, 235, 0.15);
+        border-color: #2563eb;
+    }
+    .quick-actions-card .card-header {
+        background: transparent;
+        border-bottom: 2px solid #eef2f6;
+        padding: 0 0 20px 0;
+        margin-bottom: 24px;
+        transition: border-color 0.3s ease;
+    }
+    .quick-actions-card:hover .card-header {
+        border-color: #2563eb;
+    }
+    .quick-actions-card .card-header h5 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+    }
+    .action-btn {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 60px;
+        padding: 14px 8px;
+        text-align: center;
+        color: #1e293b;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        position: relative;
+        overflow: hidden;
+    }
+    .action-btn i {
+        font-size: 1.1rem;
+        color: #2563eb;           /* blue icons */
+        transition: all 0.2s ease;
+    }
+    .action-btn:hover {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: white;
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 10px 20px -8px #2563eb;
+    }
+    .action-btn:hover i {
+        color: white;
+        transform: rotate(360deg) scale(1.1);
+    }
+    .action-btn:active {
+        transform: translateY(-1px) scale(1.02);
+    }
+
+    /* ===== RECENT REQUESTS TABLE ===== */
+    .recent-card {
+        background: white;
+        border-radius: 28px;
+        border: 1px solid #e9edf4;
+        padding: 24px;
+        box-shadow: 0 8px 20px -10px rgba(0,0,0,0.04);
+        transition: all 0.3s ease;
+    }
+    .recent-card:hover {
+        box-shadow: 0 15px 30px -10px rgba(37, 99, 235, 0.15);
+        border-color: #2563eb;
+    }
+    .recent-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+    .recent-header h5 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+        transition: color 0.3s ease;
+    }
+    .recent-card:hover .recent-header h5 {
+        color: #2563eb;
+    }
+    .btn-sm-primary {
+        background: #2563eb;
+        color: white;
+        padding: 8px 22px;
+        border-radius: 40px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        position: relative;
+        overflow: hidden;
+    }
+    .btn-sm-primary:hover {
+        background: #1d4ed8;
+        box-shadow: 0 8px 15px -8px #2563eb;
+        transform: translateY(-2px);
+    }
+    .btn-sm-primary:active {
+        transform: translateY(0);
+    }
+    .table-responsive {
+        overflow-x: auto;
+        border-radius: 20px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th {
+        text-align: left;
+        padding: 16px 16px;
+        background: #f8fafc;
+        color: #1e293b;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    td {
+        padding: 16px 16px;
+        border-bottom: 1px solid #edf2f7;
+        color: #1e293b;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+    }
+    tr {
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    tr:last-child td {
+        border-bottom: none;
+    }
+    tbody tr:hover {
+        background: #f0f7ff;
+        transform: scale(1.01);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    }
+    tbody tr:hover td {
+        color: #0f172a;
+    }
+    tbody tr:hover td:first-child {
+        padding-left: 24px;
+    }
+    code {
+        background: #f1f5f9;
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-family: 'Inter', monospace;
+        font-size: 0.85rem;
+        color: #0f172a;
+        transition: all 0.2s ease;
+    }
+    tr:hover code {
+        background: #2563eb;
+        color: white;
+    }
+    .badge-status {
+        padding: 6px 16px;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        display: inline-block;
+        transition: all 0.2s ease;
+    }
+    .badge-status:hover {
+        transform: scale(1.05);
+        filter: brightness(1.1);
+    }
+    .bg-warning { background: #f59e0b; color: #0f172a; }  /* amber for pending */
+    .bg-info { background: #2563eb; color: white; }        /* blue for trainer_confirmed */
+    .bg-success { background: #10b981; color: white; }     /* green for admin_confirmed */
+    .bg-secondary { background: #94a3b8; color: white; }
+    .text-muted {
+        color: #64748b;
+    }
+    .empty-message {
+        text-align: center;
+        padding: 40px;
+        color: #64748b;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    .empty-message:hover {
+        color: #2563eb;
+        transform: scale(1.02);
+    }
+    .empty-message i {
+        transition: all 0.3s ease;
+    }
+    .empty-message:hover i {
+        transform: scale(1.2);
+        color: #2563eb;
+    }
+
+    /* New animation keyframes */
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+        }
+        70% {
+            box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+        }
+    }
+
+    /* Loading animation for stat numbers */
+    .stat-value-loading {
+        animation: numberPulse 1.5s infinite;
+    }
+
+    @keyframes numberPulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    /* Interactive row click effect */
+    tr:active {
+        background: #e6f0ff;
+        transform: scale(0.99);
+    }
+
+    /* Button click ripple effect */
+    .btn-primary, .btn-dark, .btn-light, .btn-sm-primary {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-primary::after, .btn-dark::after, .btn-light::after, .btn-sm-primary::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.3s, height 0.3s;
+    }
+
+    .btn-primary:active::after, .btn-dark:active::after, .btn-light:active::after, .btn-sm-primary:active::after {
+        width: 200px;
+        height: 200px;
+    }
+
+    /* responsive */
+    @media (max-width: 800px) {
+        .stats-row { grid-template-columns: 1fr; }
+        .action-grid { grid-template-columns: repeat(2, 1fr); }
+        .header-row { flex-direction: column; align-items: start; gap: 15px; }
+    }
+    @media (max-width: 500px) {
+        .action-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header-row">
+        <div class="header-title">
+            <h2>👋 Welcome, {{ trainer.Name|default:"Trainer" }}</h2>
+            <p class="text-muted">Trainer Dashboard · Fortress Gym</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'trainer_cash_requests' %}" class="btn-primary" id="cashRequestsBtn">
+                💵 Cash Requests
+                {% if pending_count > 0 %}
+                <span class="badge-danger" id="pendingBadge">{{ pending_count }}</span>
+                {% endif %}
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards (white background, blue/red icons/accents) -->
+    <div class="stats-row">
+        <!-- Pending card -->
+        <div class="stat-card" onclick="window.location.href='{% url 'trainer_cash_requests' %}'" style="cursor: pointer;">
+            <div class="card-body">
+                <i class="fas fa-clock" style="font-size: 2.5rem; color: #2563eb;"></i>
+                <div class="display-4" id="pendingCount">{{ pending_count|default:"0" }}</div>
+                <h5>Pending Requests</h5>
+                <p class="text-muted">Waiting for your confirmation</p>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'trainer_cash_requests' %}" class="btn-dark">View All</a>
+            </div>
+        </div>
+        <!-- Confirmed (awaiting admin) -->
+        <div class="stat-card" onclick="window.location.href='{% url 'trainer_cash_requests' %}'" style="cursor: pointer;">
+            <div class="card-body">
+                <i class="fas fa-check-circle" style="font-size: 2.5rem; color: #2563eb;"></i>
+                <div class="display-4" id="confirmedCount">{{ confirmed_count|default:"0" }}</div>
+                <h5>Awaiting Admin</h5>
+                <p class="text-muted">Hand over cash to admin</p>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'trainer_cash_requests' %}" class="btn-light">View All</a>
+            </div>
+        </div>
+        <!-- Completed -->
+        <div class="stat-card" onclick="window.location.href='{% url 'trainer_cash_requests' %}'" style="cursor: pointer;">
+            <div class="card-body">
+                <i class="fas fa-circle-check" style="font-size: 2.5rem; color: #dc2626;"></i>
+                <div class="display-4" id="completedCount">{{ completed_count|default:"0" }}</div>
+                <h5>Completed</h5>
+                <p class="text-muted">Successfully processed</p>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'trainer_cash_requests' %}" class="btn-light">View All</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Card -->
+    <div class="quick-actions-card">
+        <div class="card-header">
+            <h5><i class="fas fa-bolt" style="color: #2563eb; margin-right: 8px;"></i> Quick Actions</h5>
+        </div>
+        <div class="action-grid">
+            <a href="{% url 'trainer_cash_requests' %}" class="action-btn"><i class="fas fa-money-bill-wave"></i> Cash Requests</a>
+            <a href="{% url 'my_schedules' %}" class="action-btn"><i class="fas fa-calendar-alt"></i> My Schedules</a>
+            <a href="#" class="action-btn"><i class="fas fa-users"></i> My Clients</a>
+            <a href="#" class="action-btn"><i class="fas fa-sliders-h"></i> Settings</a>
+        </div>
+    </div>
+
+    <!-- Recent Requests -->
+    <div class="recent-card">
+        <div class="recent-header">
+            <h5><i class="fas fa-clipboard-list" style="color: #2563eb; margin-right: 8px;"></i> Recent Cash Requests</h5>
+            <a href="{% url 'trainer_cash_requests' %}" class="btn-sm-primary">View All</a>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>User</th>
+                        <th>Amount</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if recent_requests %}
+                        {% for req in recent_requests %}
+                        <tr onclick="window.location.href='{% url 'trainer_cash_requests' %}'" title="Click to view details">
+                            <td><code>{{ req.request_id|default:"#R482" }}</code></td>
+                            <td>{{ req.user.username|default:"john_doe" }}</td>
+                            <td><strong>₹{{ req.amount|default:"1,200" }}</strong></td>
+                            <td>{{ req.payment.get_payment_for_display|default:"Membership" }}</td>
+                            <td>
+                                {% if req.status == 'pending_trainer' %}
+                                    <span class="badge-status bg-warning">Pending</span>
+                                {% elif req.status == 'trainer_confirmed' %}
+                                    <span class="badge-status bg-info">Trainer confirmed</span>
+                                {% elif req.status == 'admin_confirmed' %}
+                                    <span class="badge-status bg-success">Completed</span>
+                                {% else %}
+                                    <span class="badge-status bg-secondary">{{ req.get_status_display|default:"Unknown" }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ req.created_at|date:"d M, H:i"|default:"12 Apr, 14:30" }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="empty-message">
+                                <i class="fas fa-inbox" style="font-size: 2rem; opacity: 0.5; margin-bottom: 8px; display: block;"></i>
+                                No recent requests
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Interactive JavaScript for enhanced UX -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add loading animation to stats
+    const statValues = document.querySelectorAll('.display-4');
+    statValues.forEach(stat => {
+        stat.classList.add('stat-value-loading');
+        setTimeout(() => {
+            stat.classList.remove('stat-value-loading');
+        }, 1500);
+    });
+
+    // Interactive badge pulse animation on click
+    const badge = document.getElementById('pendingBadge');
+    if (badge) {
+        badge.addEventListener('click', function(e) {
+            e.stopPropagation();
+            this.style.animation = 'none';
+            this.offsetHeight; // Trigger reflow
+            this.style.animation = 'pulse 1s infinite';
+
+            // Show notification
+            showTemporaryMessage('Viewing pending requests...');
+        });
+    }
+
+    // Add keyboard navigation
+    document.addEventListener('keydown', function(e) {
+        // Press '1' for pending, '2' for confirmed, '3' for completed
+        if (e.key === '1') {
+            window.location.href = "{% url 'trainer_cash_requests' %}";
+        } else if (e.key === '2') {
+            window.location.href = "{% url 'my_schedules' %}";
+        } else if (e.key === '3') {
+            window.location.href = "#";
+        }
+    });
+
+    // Row click feedback
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+        row.addEventListener('mousedown', function() {
+            this.style.transform = 'scale(0.99)';
+        });
+        row.addEventListener('mouseup', function() {
+            this.style.transform = '';
+        });
+        row.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+        });
+    });
+
+    // Button click ripple effect
+    const buttons = document.querySelectorAll('.btn-primary, .btn-dark, .btn-light, .btn-sm-primary, .action-btn');
+    buttons.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            const ripple = document.createElement('span');
+            ripple.style.position = 'absolute';
+            ripple.style.background = 'rgba(255, 255, 255, 0.5)';
+            ripple.style.borderRadius = '50%';
+            ripple.style.width = '100px';
+            ripple.style.height = '100px';
+            ripple.style.transform = 'translate(-50%, -50%) scale(0)';
+            ripple.style.animation = 'ripple 0.5s ease-out';
+            ripple.style.pointerEvents = 'none';
+
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+
+            this.style.position = 'relative';
+            this.appendChild(ripple);
+
+            setTimeout(() => ripple.remove(), 500);
+        });
+    });
+
+    // Helper function for temporary messages
+    function showTemporaryMessage(msg) {
+        const toast = document.createElement('div');
+        toast.style.position = 'fixed';
+        toast.style.bottom = '20px';
+        toast.style.right = '20px';
+        toast.style.background = '#2563eb';
+        toast.style.color = 'white';
+        toast.style.padding = '12px 24px';
+        toast.style.borderRadius = '40px';
+        toast.style.boxShadow = '0 10px 25px -5px #2563eb';
+        toast.style.zIndex = '9999';
+        toast.style.animation = 'slideIn 0.3s ease';
+        toast.textContent = msg;
+
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 2000);
+    }
+
+    // Add animation styles
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes ripple {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(4); opacity: 0; }
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+{% endblock %}

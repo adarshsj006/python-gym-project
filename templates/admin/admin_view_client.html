@@ -1,0 +1,416 @@
+{% extends 'admin/admin_base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+/* === PROFESSIONAL STANDARD THEME – CLEAN, MODERN, ACCESSIBLE === */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Main container adjustment */
+.admin-container {
+    padding: 2rem;
+    background: #f8fafc;
+    min-height: 100vh;
+}
+
+/* === GRID LAYOUT – RESPONSIVE AND BALANCED === */
+.user-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.75rem;
+    padding: 1.5rem 0;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+/* === CARD – CLEAN WHITE WITH SUBTLE SHADOW === */
+.user-card {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+    transition: all 0.25s ease;
+    border: 1px solid #eef2f6;
+    display: flex;
+    flex-direction: column;
+}
+
+.user-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 25px 35px -12px rgba(102, 126, 234, 0.25), 0 8px 15px -6px rgba(0, 0, 0, 0.1);
+    border-color: #cbd5e1;
+}
+
+/* === USER HEADER – PROFESSIONAL GRADIENT === */
+.user-header {
+    position: relative;
+    padding: 1.8rem 1.5rem 1.5rem;
+    background: linear-gradient(145deg, #4f6af5, #7b4de8);
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+/* === PROFILE IMAGE – CLEAN CIRCLE === */
+.profile-img-container {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 4px solid rgba(255, 255, 255, 0.35);
+    overflow: hidden;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.profile-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.default-avatar {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: bold;
+    color: white;
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* === RANK BADGE – ELEGANT CIRCLE === */
+.user-rank {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    color: white;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* === USER INFO TEXT === */
+.user-info {
+    flex: 1;
+}
+
+.user-name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    letter-spacing: 0.2px;
+    line-height: 1.3;
+}
+
+.user-email {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    word-break: break-all;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.user-email i {
+    font-size: 0.8rem;
+}
+
+/* === USER DETAILS SECTION – CLEAN LINES === */
+.user-details {
+    padding: 1.5rem 1.5rem 0.5rem;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f0f3f7;
+}
+
+.detail-item:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    font-weight: 500;
+    color: #64748b;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.detail-label i {
+    color: #4f6af5;
+    width: 18px;
+    font-size: 1rem;
+}
+
+.detail-value {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.95rem;
+    background: #f8fafc;
+    padding: 0.2rem 1rem;
+    border-radius: 40px;
+    border: 1px solid #e2e8f0;
+}
+
+/* === ACTION BUTTONS – PROFESSIONAL AND CLEAN === */
+.user-actions {
+    padding: 1.25rem 1.5rem 1.5rem;
+    border-top: 1px solid #edf2f7;
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: auto;
+}
+
+/* Delete button – refined red */
+.delete-btn {
+    background: white;
+    color: #dc2626;
+    border: 2px solid #fee2e2;
+    padding: 0.7rem 2rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    flex: 1;
+    letter-spacing: 0.3px;
+}
+
+.delete-btn i {
+    color: #dc2626;
+    font-size: 1rem;
+    transition: all 0.2s;
+}
+
+.delete-btn:hover {
+    background: #dc2626;
+    color: white;
+    border-color: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px -6px #ef4444;
+}
+
+.delete-btn:hover i {
+    color: white;
+}
+
+/* Assign button – professional purple (if needed) */
+.assign-btn {
+    background: linear-gradient(145deg, #4f6af5, #7b4de8);
+    color: white;
+    border: none;
+    padding: 0.7rem 2rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    flex: 1;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 12px rgba(79, 106, 245, 0.25);
+}
+
+.assign-btn i {
+    color: white;
+    font-size: 1rem;
+}
+
+.assign-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px -5px rgba(79, 106, 245, 0.4);
+}
+
+/* === EMPTY STATE – CLEAN AND INVITING === */
+.no-data {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 5rem 2rem;
+    background: white;
+    border-radius: 30px;
+    border: 2px dashed #cbd5e1;
+    box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.05);
+}
+
+.no-data h3 {
+    color: #1e293b;
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.no-data p {
+    color: #64748b;
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+}
+
+.no-data i {
+    font-size: 4rem;
+    color: #94a3b8;
+    margin-bottom: 1.5rem;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+    .admin-container {
+        padding: 1rem;
+    }
+
+    .user-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1rem;
+        padding: 1rem 0;
+    }
+
+    .user-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.5rem 1rem;
+    }
+
+    .user-rank {
+        top: 0.75rem;
+        right: 0.75rem;
+    }
+
+    .user-actions {
+        flex-direction: column;
+        padding: 1.25rem;
+    }
+
+    .detail-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.3rem;
+    }
+
+    .detail-value {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* Animation */
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.user-card {
+    animation: slideUp 0.3s ease-out;
+}
+</style>
+
+<!-- Font Awesome for icons (if not already in base) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<div class="admin-container">
+    <!-- Optional header to match other pages -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h1 style="font-size: 1.8rem; font-weight: 600; color: #0f172a; display: flex; align-items: center; gap: 0.75rem;">
+            <i class="fas fa-users" style="color: #4f6af5;"></i> Registered Users
+        </h1>
+        <span style="background: #eef2ff; color: #4f6af5; padding: 0.5rem 1.2rem; border-radius: 40px; font-weight: 500; border: 1px solid #cbd5e1;">
+            {{ data|length }} total
+        </span>
+    </div>
+
+    <div class="user-grid">
+        {% for i in data %}
+        <div class="user-card">
+            <!-- Rank Badge -->
+            <div class="user-rank">#{{ forloop.counter }}</div>
+
+            <!-- User Header with Profile -->
+            <div class="user-header">
+                <div class="profile-img-container">
+                   {% if i.Profile_image %}
+                    <img src="{{ i.Profile_image.url }}"
+                         class="profile-img"
+                         alt="{{ i.Name }} profile image"
+                         loading="lazy">
+                   {% else %}
+                    <div class="default-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                   {% endif %}
+                </div>
+                <div class="user-info">
+                    <div class="user-name">{{ i.Name }}</div>
+                    <div class="user-email">
+                        <i class="far fa-envelope"></i> {{ i.Email }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Details -->
+            <div class="user-details">
+                <div class="detail-item">
+                    <span class="detail-label"><i class="fas fa-phone-alt"></i> Phone</span>
+                    <span class="detail-value">{{ i.Phone_number|default:"—" }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label"><i class="far fa-calendar-alt"></i> Joined</span>
+                    <span class="detail-value">{{ i.joined_at|date:"M d, Y" }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label"><i class="fas fa-id-card"></i> User ID</span>
+                    <span class="detail-value">#{{ i.id|stringformat:"06d" }}</span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="user-actions">
+                <a href="{% url 'user_delete' i.id %}" class="delete-btn" onclick="return confirm('Are you sure you want to delete this user? This action cannot be undone.');">
+                    <i class="fas fa-trash-alt"></i> Delete
+                </a>
+                <!-- You can add an edit button here if needed -->
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-data">
+            <i class="fas fa-user-slash"></i>
+            <h3>No Users Found</h3>
+            <p>There are currently no registered users in the system.</p>
+            <!-- Optional button to add user -->
+            <a href="#" style="text-decoration: none; background: #4f6af5; color: white; padding: 0.8rem 2rem; border-radius: 40px; font-weight: 500; display: inline-flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-plus-circle"></i> Add User
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

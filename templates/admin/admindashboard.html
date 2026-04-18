@@ -1,0 +1,177 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Admin Dashboard - FitGym{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+    <h2><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+    <p class="text-muted">Welcome to FitGym Admin Panel</p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted mb-0">Total Users</p>
+                    <div class="stat-number">{{ total_users }}</div>
+                </div>
+                <i class="bi bi-people-fill fs-1 text-primary opacity-25"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted mb-0">Total Trainers</p>
+                    <div class="stat-number">{{ total_trainers }}</div>
+                </div>
+                <i class="bi bi-person-badge fs-1 text-success opacity-25"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted mb-0">Active Schedules</p>
+                    <div class="stat-number">{{ active_schedules }}</div>
+                </div>
+                <i class="bi bi-calendar-check fs-1 text-warning opacity-25"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted mb-0">Total Revenue</p>
+                    <div class="stat-number">₹{{ total_revenue|floatformat:0 }}</div>
+                </div>
+                <i class="bi bi-cash-stack fs-1 text-danger opacity-25"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Schedules -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-calendar-day"></i> Today's Schedules</h5>
+    </div>
+    <div class="card-body">
+        {% if today_schedules %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Session</th>
+                        <th>Type</th>
+                        <th>Trainer</th>
+                        <th>Bookings</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for schedule in today_schedules %}
+                    <tr>
+                        <td>{{ schedule.start_time|time:"g:i A" }}</td>
+                        <td>{{ schedule.title }}</td>
+                        <td>
+                            {% if schedule.session_type == 'pt' %}
+                                <span class="badge bg-success">PT</span>
+                            {% else %}
+                                <span class="badge bg-primary">Group</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ schedule.trainer.Name }}</td>
+                        <td>{{ schedule.booked_count }}/{{ schedule.total_sessions }}</td>
+                        <td>
+                            {% if schedule.status == 'active' %}
+                                <span class="badge bg-success">Active</span>
+                            {% elif schedule.status == 'full' %}
+                                <span class="badge bg-warning">Full</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ schedule.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No schedules for today.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recent Bookings -->
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Bookings</h5>
+    </div>
+    <div class="card-body">
+        {% if recent_bookings %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Session</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Booked At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in recent_bookings %}
+                    <tr>
+                        <td>{{ booking.user.username }}</td>
+                        <td>{{ booking.schedule.title }}</td>
+                        <td>{{ booking.schedule.date }}</td>
+                        <td>
+                            {% if booking.status == 0 %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% elif booking.status == 1 %}
+                                <span class="badge bg-success">Confirmed</span>
+                            {% elif booking.status == 2 %}
+                                <span class="badge bg-danger">Cancelled</span>
+                            {% else %}
+                                <span class="badge bg-info">Completed</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ booking.booked_at|timesince }} ago</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No recent bookings.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="mt-4">
+    <h5>Quick Actions</h5>
+    <div class="btn-group" role="group">
+        <a href="{% url 'admin_create_schedule' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Create Schedule
+        </a>
+        <a href="{% url 'admin_schedule_list' %}" class="btn btn-primary">
+            <i class="bi bi-calendar-week"></i> Manage Schedules
+        </a>
+        <a href="{% url 'admin_booking_management' %}" class="btn btn-warning">
+            <i class="bi bi-bookmark"></i> Manage Bookings
+        </a>
+        <a href="{% url 'admin_notifications' %}" class="btn btn-info">
+            <i class="bi bi-bell"></i> View Notifications
+        </a>
+    </div>
+</div>
+{% endblock %}

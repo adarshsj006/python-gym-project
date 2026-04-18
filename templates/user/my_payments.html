@@ -1,0 +1,124 @@
+{% extends 'user/user_base.html' %}
+{% load static %}
+
+{% block title %}Payment History{% endblock %}
+
+{% block content %}
+
+<style>
+/* CONTAINER */
+.payment-container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* HEADER */
+.page-title {
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* CARD */
+.payment-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    transition: 0.3s;
+}
+
+.payment-card:hover {
+    transform: translateY(-3px);
+}
+
+/* STATUS BADGE */
+.status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.success { background: rgba(40,167,69,0.15); color: #28a745; }
+.failed { background: rgba(220,53,69,0.15); color: #dc3545; }
+.pending { background: rgba(255,193,7,0.2); color: #856404; }
+
+/* METHOD */
+.method {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 20px;
+    display: inline-block;
+}
+
+.method.cash { background: rgba(40,167,69,0.15); color: #28a745; }
+.method.online { background: rgba(0,123,255,0.15); color: #007bff; }
+
+/* AMOUNT */
+.amount {
+    font-size: 20px;
+    font-weight: bold;
+    color: #28a745;
+}
+
+/* SMALL TEXT */
+.meta {
+    font-size: 13px;
+    color: #777;
+}
+</style>
+
+<div class="payment-container mt-4">
+
+    <h2 class="page-title">💳 Payment History</h2>
+
+    {% if payments %}
+
+        {% for payment in payments %}
+        <div class="payment-card">
+
+            <div class="row align-items-center">
+
+                <!-- LEFT -->
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>{{ payment.get_payment_for_display }}</strong></p>
+                    <p class="meta">ID: {{ payment.payment_id }}</p>
+                    <p class="meta">{{ payment.initiated_at|date:"d M Y" }}</p>
+                </div>
+
+                <!-- MIDDLE -->
+                <div class="col-md-3">
+                    <div class="amount">₹{{ payment.amount }}</div>
+
+                    <span class="method {% if payment.payment_method.method_type == 'cash' %}cash{% else %}online{% endif %}">
+                        {{ payment.payment_method.display_name }}
+                    </span>
+                </div>
+
+                <!-- RIGHT -->
+                <div class="col-md-3 text-md-end">
+                    <span class="status
+                        {% if payment.status == 'success' %}success
+                        {% elif payment.status == 'failed' %}failed
+                        {% else %}pending
+                        {% endif %}">
+                        {{ payment.get_status_display }}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+        {% endfor %}
+
+    {% else %}
+        <div class="alert alert-info text-center">
+            No payment history found.
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

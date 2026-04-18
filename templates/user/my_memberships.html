@@ -1,0 +1,500 @@
+{% extends 'user/user_base.html' %}
+{% load static %}
+
+{% block title %}My Memberships{% endblock %}
+
+{% block content %}
+
+<!-- Enhanced CSS - Theme Only, No Functionality Changes -->
+<style>
+    /* ===== MODERN GLASS THEME ===== */
+    .memberships-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 1.5rem;
+        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    /* Modern Page Header */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding: 1.5rem 2rem;
+        background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 100%);
+        backdrop-filter: blur(10px);
+        border-radius: 28px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.05);
+        border: 1px solid rgba(255,255,255,0.6);
+    }
+
+    .page-header h2 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #1e3c5c, #2c5a7a);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .page-header h2 i {
+        background: linear-gradient(135deg, #f5b042, #e08e2e);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        font-size: 1.8rem;
+    }
+
+    .page-header p {
+        color: #5a6e7c;
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    /* Stats Badges */
+    .stats-badge {
+        background: rgba(30, 60, 92, 0.08);
+        backdrop-filter: blur(4px);
+        padding: 0.5rem 1.2rem;
+        border-radius: 40px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #1e3c5c;
+        border: 1px solid rgba(30, 60, 92, 0.15);
+        transition: all 0.2s ease;
+    }
+
+    .stats-badge strong {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #e08e2e;
+        margin-left: 6px;
+    }
+
+    .stats-badge:hover {
+        background: rgba(30, 60, 92, 0.15);
+        transform: translateY(-2px);
+    }
+
+    /* Modern Grid Layout */
+    .memberships-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+        gap: 1.8rem;
+        margin-top: 0.5rem;
+    }
+
+    /* Glassmorphism Card */
+    .membership-card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(12px);
+        border-radius: 28px;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .membership-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        background: rgba(255, 255, 255, 0.95);
+    }
+
+    /* Card Header with Status Colors */
+    .card-header {
+        padding: 1.2rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .card-header h5 {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 700;
+        letter-spacing: -0.3px;
+    }
+
+    .header-active {
+        background: linear-gradient(135deg, #1e6b3e20, #2c9b5a10);
+        border-left: 4px solid #2c9b5a;
+    }
+    .header-active h5 {
+        color: #1a6a3e;
+    }
+
+    .header-pending {
+        background: linear-gradient(135deg, #f5a62320, #f5b04210);
+        border-left: 4px solid #f5a623;
+    }
+    .header-pending h5 {
+        color: #c97e1a;
+    }
+
+    .header-expired {
+        background: linear-gradient(135deg, #9e9e9e20, #bdbdbd10);
+        border-left: 4px solid #9e9e9e;
+    }
+    .header-expired h5 {
+        color: #6c757d;
+    }
+
+    /* Status Badge - No Animation That Breaks */
+    .status-badge {
+        padding: 0.3rem 1rem;
+        border-radius: 40px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        background: rgba(255,255,255,0.8);
+        backdrop-filter: blur(4px);
+        letter-spacing: 0.3px;
+        border: 1px solid rgba(0,0,0,0.05);
+        transition: background 0.2s ease;
+    }
+
+    /* Card Body */
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    /* Price Row */
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px dashed rgba(0,0,0,0.05);
+    }
+
+    .price-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #8a9aa8;
+        font-weight: 600;
+    }
+
+    .price-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #1e3c5c;
+        line-height: 1;
+    }
+
+    .duration-badge {
+        background: rgba(30, 60, 92, 0.08);
+        padding: 0.3rem 0.9rem;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #2c5a7a;
+    }
+
+    /* Details List */
+    .details-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 1rem 0;
+    }
+
+    .details-list li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0.6rem 0;
+        font-size: 0.85rem;
+        color: #2c3e50;
+        border-bottom: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .details-list li i {
+        width: 24px;
+        color: #f5a623;
+        font-size: 0.9rem;
+    }
+
+    .details-list li strong {
+        font-weight: 600;
+        color: #1e3c5c;
+        min-width: 45px;
+    }
+
+    /* Alert/Warning Boxes - No Animation */
+    .alert-warning {
+        background: rgba(245, 166, 35, 0.1);
+        padding: 0.8rem;
+        border-radius: 16px;
+        font-size: 0.8rem;
+        color: #c97e1a;
+        margin-top: 1rem;
+        border: 1px solid rgba(245, 166, 35, 0.2);
+        text-align: center;
+        font-weight: 500;
+    }
+
+    .days-badge {
+        background: linear-gradient(135deg, #1e6b3e, #2c9b5a);
+        color: white;
+        padding: 0.8rem;
+        border-radius: 16px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 1rem;
+        margin-top: 1rem;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 12px rgba(44, 155, 90, 0.2);
+    }
+
+    /* Card Footer */
+    .card-footer {
+        padding: 0.8rem 1.5rem;
+        background: rgba(0,0,0,0.02);
+        border-top: 1px solid rgba(0,0,0,0.05);
+        font-size: 0.7rem;
+        color: #7a8e9c;
+        font-family: monospace;
+        letter-spacing: 0.3px;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: rgba(255,255,255,0.7);
+        backdrop-filter: blur(8px);
+        border-radius: 32px;
+        margin-top: 2rem;
+    }
+
+    .empty-state h3 {
+        font-size: 1.5rem;
+        color: #1e3c5c;
+        margin-bottom: 1rem;
+    }
+
+    /* Browse Button - No Animations That Break Clicks */
+    .btn-browse {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #f5a623, #e08e2e);
+        color: white;
+        padding: 0.8rem 2rem;
+        border-radius: 40px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: background 0.2s ease, box-shadow 0.2s ease;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(229, 142, 46, 0.3);
+    }
+
+    .btn-browse:hover {
+        background: linear-gradient(135deg, #e08e2e, #c97e1a);
+        box-shadow: 0 6px 16px rgba(229, 142, 46, 0.4);
+        text-decoration: none;
+        color: white;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .memberships-container {
+            padding: 1rem;
+        }
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+            text-align: center;
+        }
+        .page-header div:first-child {
+            text-align: center;
+        }
+        .memberships-grid {
+            grid-template-columns: 1fr;
+        }
+        .stats-badge {
+            text-align: center;
+        }
+    }
+
+    /* Subtle Background Enhancement (No Interference) */
+    body {
+        background: linear-gradient(145deg, #f7fafc 0%, #eef2f6 100%);
+    }
+</style>
+
+<div class="memberships-container">
+
+    <!-- HEADER - Enhanced Visual -->
+    <div class="page-header">
+        <div>
+            <h2><i class="fas fa-crown"></i> My Memberships</h2>
+            <p>Track your memberships and queue position</p>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="stats-badge">
+                <i class="fas fa-check-circle"></i> Active: <strong>{{ active_count }}</strong>
+            </div>
+            <div class="stats-badge">
+                <i class="fas fa-hourglass-half"></i> Pending: <strong>{{ pending_count }}</strong>
+            </div>
+        </div>
+    </div>
+
+    {% if memberships %}
+    <div class="memberships-grid">
+
+        {% for membership in memberships %}
+        <div class="membership-card">
+
+            <!-- HEADER with dynamic class (unchanged logic) -->
+            <div class="card-header
+                {% if membership.start_date and membership.start_date <= today and membership.end_date >= today %}
+                    header-active
+                {% elif membership.start_date and membership.start_date > today %}
+                    header-pending
+                {% else %}
+                    header-expired
+                {% endif %}
+            ">
+                <h5><i class="fas fa-gem" style="font-size: 0.9rem;"></i> {{ membership.plan.name }}</h5>
+
+                <!-- STATUS BADGE - Original logic preserved -->
+                {% if membership.start_date and membership.start_date > today %}
+                    <span class="status-badge" style="background:#fef3e2;">
+                        <i class="fas fa-clock"></i> Queued {% if membership.queue_position %}#{{ membership.queue_position }}{% endif %}
+                    </span>
+
+                {% elif membership.start_date and membership.start_date <= today and membership.end_date >= today %}
+                    <span class="status-badge" style="background:#e3f7ec; color:#1a6a3e;">
+                        <i class="fas fa-play-circle"></i> Active
+                    </span>
+
+                {% elif membership.status == "pending" %}
+                    <span class="status-badge" style="background:#fff0e0; color:#c97e1a;">
+                        <i class="fas fa-hourglass"></i> Payment Pending
+                    </span>
+
+                {% else %}
+                    <span class="status-badge" style="background:#f0f0f0; color:#8e9eae;">
+                        <i class="fas fa-calendar-times"></i> Expired
+                    </span>
+                {% endif %}
+            </div>
+
+            <!-- BODY - Enhanced visual, same data -->
+            <div class="card-body">
+
+                <!-- PRICE SECTION -->
+                <div class="price-row">
+                    <div>
+                        <div class="price-label">
+                            <i class="fas fa-tag"></i> Price
+                        </div>
+                        <div class="price-value">₹{{ membership.plan.price }}</div>
+                    </div>
+
+                    <div class="duration-badge">
+                        <i class="fas fa-calendar-day"></i> {{ membership.plan.duration_days }} days
+                    </div>
+                </div>
+
+                <!-- DETAILS LIST -->
+                <ul class="details-list">
+
+                    <li>
+                        <i class="fas fa-calendar-plus"></i>
+                        <strong>Booked:</strong>
+                        {{ membership.created_at|date:"d M Y" }}
+                    </li>
+
+                    {% if membership.start_date %}
+                    <li>
+                        <i class="fas fa-calendar-alt"></i>
+                        <strong>Start:</strong>
+                        {{ membership.start_date|date:"d M Y" }}
+                    </li>
+                    {% endif %}
+
+                    {% if membership.end_date %}
+                    <li>
+                        <i class="fas fa-calendar-check"></i>
+                        <strong>End:</strong>
+                        {{ membership.end_date|date:"d M Y" }}
+                    </li>
+                    {% endif %}
+
+                </ul>
+
+                <!-- EXTRA STATUS INFO - Original logic with enhanced styling -->
+                {% if membership.start_date and membership.start_date > today %}
+                <!-- QUEUED STATE -->
+                <div class="alert-warning">
+                    <i class="fas fa-hourglass-half"></i> Queued Membership
+                    {% if membership.queue_position %}
+                        <strong>#{{ membership.queue_position }}</strong> in line
+                    {% endif %}
+                    <div style="font-size:0.75rem; margin-top:4px;">
+                        Starts on {{ membership.start_date|date:"d M Y" }}
+                    </div>
+                </div>
+
+                {% elif membership.start_date and membership.start_date <= today and membership.end_date >= today %}
+                <!-- ACTIVE STATE -->
+                <div class="days-badge">
+                    <i class="fas fa-calendar-week"></i> Days Left: {{ membership.days_left }}
+                </div>
+
+                {% elif membership.status == "pending" %}
+                <!-- PENDING PAYMENT -->
+                <div class="alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> Payment pending confirmation
+                </div>
+
+                {% else %}
+                <!-- EXPIRED -->
+                <div class="alert-warning" style="background:rgba(158,158,158,0.1); color:#6c757d;">
+                    <i class="fas fa-ban"></i> Membership expired
+                </div>
+                {% endif %}
+
+            </div>
+
+            <!-- FOOTER - Payment ID (if exists) -->
+            {% if membership.payment %}
+            <div class="card-footer">
+                <i class="fas fa-receipt"></i> Payment ID: {{ membership.payment.payment_id }}
+            </div>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+    <!-- EMPTY STATE - Enhanced Visual -->
+    <div class="empty-state">
+        <i class="fas fa-crown" style="font-size: 4rem; color: #f5a623; margin-bottom: 1rem; opacity: 0.6;"></i>
+        <h3>No Memberships Yet</h3>
+        <p style="color: #6c7e8e; margin-bottom: 1.5rem;">Start your fitness journey with our premium plans</p>
+        <a href="{% url 'user_membership_plans' %}" class="btn-browse">
+            <i class="fas fa-store"></i> Browse Plans
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

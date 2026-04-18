@@ -1,0 +1,98 @@
+<!-- templates/trainer/request_detail.html -->
+{% extends 'trainer/trainer_base.html' %}
+
+{% block title %}Request Detail{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Cash Payment Request Details</h4>
+                </div>
+
+                <div class="card-body">
+                    <!-- Request Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Request Information</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Request ID:</strong> <code>{{ cash_request.request_id }}</code></li>
+                                <li><strong>Status:</strong>
+                                    <span class="badge bg-{% if cash_request.status == 'pending_trainer' %}warning{% elif cash_request.status == 'trainer_confirmed' %}info{% elif cash_request.status == 'admin_confirmed' %}success{% else %}danger{% endif %}">
+                                        {{ cash_request.get_status_display }}
+                                    </span>
+                                </li>
+                                <li><strong>Created:</strong> {{ cash_request.created_at|date:"d M Y, H:i" }}</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Payment Information</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Amount:</strong> <span class="text-success fs-4">₹{{ cash_request.amount }}</span></li>
+                                <li><strong>Type:</strong> {{ cash_request.payment.get_payment_for_display }}</li>
+                                <li><strong>Payment ID:</strong> <code>{{ cash_request.payment.payment_id }}</code></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- User Info -->
+                    <div class="mb-4">
+                        <h6>User Information</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Username:</strong> {{ cash_request.user.username }}</li>
+                            <li><strong>Email:</strong> {{ cash_request.user.email|default:"-" }}</li>
+                        </ul>
+                    </div>
+
+                    <!-- Notes -->
+                    {% if cash_request.user_notes %}
+                    <div class="mb-4">
+                        <h6>User Notes</h6>
+                        <div class="alert alert-light">
+                            {{ cash_request.user_notes }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Trainer Notes (if confirmed) -->
+                    {% if cash_request.trainer_notes %}
+                    <div class="mb-4">
+                        <h6>Your Notes</h6>
+                        <div class="alert alert-info">
+                            {{ cash_request.trainer_notes }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Rejection Reason (if rejected) -->
+                    {% if cash_request.rejection_reason %}
+                    <div class="mb-4">
+                        <h6>Rejection Reason</h6>
+                        <div class="alert alert-danger">
+                            {{ cash_request.rejection_reason }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-footer">
+                    <a href="{% url 'trainer_cash_requests' %}" class="btn btn-secondary">
+                        ← Back to Requests
+                    </a>
+
+                    {% if cash_request.status == 'pending_trainer' %}
+                    <form method="POST" action="{% url 'trainer_confirm_cash' cash_request.id %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success">✅ Confirm Cash Received</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

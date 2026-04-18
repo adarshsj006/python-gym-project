@@ -1,0 +1,605 @@
+<!-- templates/payments/session_detail.html -->
+{% extends 'user/user_base.html' %}
+{% load static %}
+
+{% block title %}{{ schedule.title }} - Details{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #4361ee;
+        --primary-light: #4895ef;
+        --primary-dark: #3f37c9;
+        --success: #4cc9f0;
+        --warning: #f8961e;
+        --danger: #f72585;
+        --free: #4caf50;
+        --text-dark: #2b2d42;
+        --text-light: #6c757d;
+        --white: #ffffff;
+        --border: #e9ecef;
+        --bg-light: #f8f9fa;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: #f8fafc;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+
+    .detail-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+    }
+
+    /* Header Section */
+    .page-header {
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .page-header h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .page-header h2 i {
+        color: var(--primary);
+    }
+
+    .page-header p {
+        color: var(--text-light);
+        font-size: 1rem;
+    }
+
+    /* Main Card */
+    .main-card {
+        background: var(--white);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border);
+    }
+
+    /* Card Header */
+    .card-header {
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .header-content h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .session-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 0.3rem 1rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        backdrop-filter: blur(5px);
+    }
+
+    .session-badge i {
+        font-size: 0.8rem;
+    }
+
+    /* Card Body */
+    .card-body {
+        padding: 2rem;
+    }
+
+    /* Info Grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .info-section {
+        background: var(--bg-light);
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 1px solid var(--border);
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .section-title i {
+        color: var(--primary);
+    }
+
+    .info-list {
+        list-style: none;
+    }
+
+    .info-list li {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.7rem 0;
+        border-bottom: 1px dashed var(--border);
+        color: var(--text-dark);
+    }
+
+    .info-list li:last-child {
+        border-bottom: none;
+    }
+
+    .info-list li i {
+        width: 20px;
+        color: var(--primary);
+        font-size: 1rem;
+    }
+
+    .info-list li strong {
+        color: var(--text-dark);
+        min-width: 80px;
+    }
+
+    /* Availability Badge */
+    .availability-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .badge-available {
+        background: rgba(76, 201, 240, 0.1);
+        color: #4cc9f0;
+        border: 1px solid #4cc9f0;
+    }
+
+    .badge-limited {
+        background: rgba(248, 150, 30, 0.1);
+        color: #f8961e;
+        border: 1px solid #f8961e;
+    }
+
+    .badge-full {
+        background: rgba(247, 37, 133, 0.1);
+        color: #f72585;
+        border: 1px solid #f72585;
+    }
+
+    /* Description Box */
+    .description-box {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .description-box h6 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .description-box h6 i {
+        color: var(--primary);
+    }
+
+    .description-box p {
+        color: var(--text-light);
+        line-height: 1.6;
+    }
+
+    /* Price Box */
+    .price-box {
+        background: linear-gradient(135deg, #f8f9fa, #ffffff);
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .price-info h6 {
+        font-size: 0.9rem;
+        color: var(--text-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.3rem;
+    }
+
+    .price-amount {
+        font-size: 2rem;
+        font-weight: 800;
+    }
+
+    .price-free {
+        color: #4caf50;
+    }
+
+    .price-paid {
+        color: var(--primary);
+    }
+
+    .price-gst {
+        color: var(--text-light);
+        font-size: 0.85rem;
+    }
+
+    /* Booking Status */
+    .status-box {
+        border-radius: 16px;
+        padding: 1.2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .status-confirmed {
+        background: rgba(76, 201, 240, 0.1);
+        border: 1px solid #4cc9f0;
+        color: #4cc9f0;
+    }
+
+    .status-pending {
+        background: rgba(248, 150, 30, 0.1);
+        border: 1px solid #f8961e;
+        color: #f8961e;
+    }
+
+    .status-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .status-text h5 {
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+    }
+
+    .status-text p {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
+    /* Card Footer */
+    .card-footer {
+        padding: 2rem;
+        background: var(--bg-light);
+        border-top: 1px solid var(--border);
+    }
+
+    .action-btn {
+        display: block;
+        width: 100%;
+        padding: 1rem;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .btn-book {
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        color: white;
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-book:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(67, 97, 238, 0.4);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #4cc9f0, #4895ef);
+        color: white;
+    }
+
+    .btn-warning {
+        background: linear-gradient(135deg, #f8961e, #f72585);
+        color: white;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #f72585, #b5179e);
+        color: white;
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 1rem;
+        color: var(--text-light);
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .back-link:hover {
+        color: var(--primary);
+        transform: translateX(-3px);
+    }
+
+    .back-link i {
+        margin-right: 0.5rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .detail-container {
+            padding: 0 1rem;
+        }
+
+        .card-header h3 {
+            font-size: 1.5rem;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .price-box {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<div class="detail-container">
+    <!-- Header -->
+    <div class="page-header">
+        <h2>
+            <i class="fas fa-dumbbell"></i>
+            Session Details
+        </h2>
+        <p>Review and book your training session</p>
+    </div>
+
+    <!-- Main Card -->
+    <div class="main-card">
+        <!-- Card Header -->
+        <div class="card-header">
+            <div class="header-content">
+                <h3>{{ schedule.title }}</h3>
+                <span class="session-badge">
+                    <i class="fas fa-tag"></i>
+                    {{ schedule.get_session_type_display }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body">
+            <!-- Info Grid -->
+            <div class="info-grid">
+                <!-- Session Details -->
+                <div class="info-section">
+                    <div class="section-title">
+                        <i class="fas fa-info-circle"></i>
+                        Session Details
+                    </div>
+                    <ul class="info-list">
+                        <li>
+                            <i class="fas fa-user-tie"></i>
+                            <strong>Trainer:</strong> {{ schedule.trainer.Name }}
+                        </li>
+                        <li>
+                            <i class="fas fa-calendar-alt"></i>
+                            <strong>Date:</strong> {{ schedule.date_of_schedule }}
+                        </li>
+                        <li>
+                            <i class="fas fa-clock"></i>
+                            <strong>Time:</strong> {{ schedule.start_time }} - {{ schedule.end_time }}
+                        </li>
+                        <li>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <strong>Location:</strong> {{ schedule.location }}
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Availability -->
+                <div class="info-section">
+                    <div class="section-title">
+                        <i class="fas fa-users"></i>
+                        Availability
+                    </div>
+                    <ul class="info-list">
+                        <li>
+                            <i class="fas fa-chair"></i>
+                            <strong>Total Slots:</strong> {{ schedule.total_sessions }}
+                        </li>
+                        <li>
+                            <i class="fas fa-user-plus"></i>
+                            <strong>Available:</strong>
+                            {% if schedule.slots_left == 0 %}
+                            <span class="availability-badge badge-full">
+                                <i class="fas fa-times-circle"></i> Full
+                            </span>
+                            {% elif schedule.slots_left <= 3 %}
+                            <span class="availability-badge badge-limited">
+                                <i class="fas fa-exclamation-triangle"></i> Only {{ schedule.slots_left }} left
+                            </span>
+                            {% else %}
+                            <span class="availability-badge badge-available">
+                                <i class="fas fa-check-circle"></i> {{ schedule.slots_left }} slots
+                            </span>
+                            {% endif %}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Description -->
+            {% if schedule.description %}
+            <div class="description-box">
+                <h6>
+                    <i class="fas fa-align-left"></i>
+                    Description
+                </h6>
+                <p>{{ schedule.description }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Price -->
+            <div class="price-box">
+                <div class="price-info">
+                    <h6>Session Price</h6>
+                    {% if schedule.price_type == 'free' or schedule.price == 0 %}
+                    <div class="price-amount price-free">
+                        <i class="fas fa-gift"></i> FREE
+                    </div>
+                    {% else %}
+                    <div class="price-amount price-paid">₹{{ schedule.price }}</div>
+                    {% endif %}
+                </div>
+                <div class="price-info">
+                    <h6>GST (18%)</h6>
+                    <div class="price-gst">
+                        {% if schedule.price_type == 'free' or schedule.price == 0 %}
+                        ₹0
+                        {% else %}
+                        ₹{{ schedule.price|floatformat:0|add:"*0.18"|floatformat:2 }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Status -->
+            {% if existing_booking %}
+            <div class="status-box {% if existing_booking.status == 'confirmed' %}status-confirmed{% else %}status-pending{% endif %}">
+                <div class="status-icon">
+                    {% if existing_booking.status == 'confirmed' %}
+                    <i class="fas fa-check-circle"></i>
+                    {% else %}
+                    <i class="fas fa-clock"></i>
+                    {% endif %}
+                </div>
+                <div class="status-text">
+                    <h5>Booking {{ existing_booking.get_status_display }}</h5>
+                    <p>
+                        {% if existing_booking.status == 'confirmed' %}
+                        Your booking is confirmed. See you at the session!
+                        {% else %}
+                        Your payment is being processed. Check back soon.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Card Footer -->
+        <div class="card-footer">
+            {% if existing_booking %}
+                {% if existing_booking.status == 'confirmed' %}
+                <button class="action-btn btn-success" disabled>
+                    <i class="fas fa-check-circle"></i>
+                    Already Booked
+                </button>
+                {% elif existing_booking.status == 'pending' %}
+                <a href="{% url 'my_payments' %}" class="action-btn btn-warning">
+                    <i class="fas fa-clock"></i>
+                    Check Payment Status
+                </a>
+                {% endif %}
+            {% elif schedule.slots_left == 0 %}
+            <button class="action-btn btn-danger" disabled>
+                <i class="fas fa-times-circle"></i>
+                No Slots Available
+            </button>
+            {% else %}
+            <a href="{% url 'choose_payment_session' schedule.id %}" class="action-btn btn-book">
+                <i class="fas fa-calendar-check"></i>
+                BOOK NOW
+                {% if schedule.price > 0 %} - ₹{{ schedule.price }}{% endif %}
+            </a>
+            {% endif %}
+
+            <a href="{% url 'session_list' %}" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Back to All Sessions
+            </a>
+        </div>
+    </div>
+
+    <!-- Trust Badge -->
+    <div style="text-align: center; margin-top: 2rem;">
+        <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: var(--bg-light); padding: 0.5rem 1.5rem; border-radius: 50px;">
+            <i class="fas fa-shield-alt" style="color: var(--primary);"></i>
+            <span style="color: var(--text-light);">Secure booking & payments</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

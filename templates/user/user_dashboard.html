@@ -1,0 +1,68 @@
+<h2>My Membership Dashboard</h2>
+
+{% if memberships %}
+<table border="1" cellpadding="10">
+
+<tr>
+<th>Plan</th>
+<th>Description</th>
+<th>Status</th>
+<th>Start</th>
+<th>End</th>
+<th>Days Left</th>
+<th>Action</th>
+</tr>
+
+{% for m in memberships %}
+<tr>
+
+<td>{{ m.plan.name }}</td>
+
+<td>{{ m.plan.description }}</td>
+
+<td>
+{% if m.status == "active" %}
+🟢 Active
+{% elif m.status == "expired" %}
+🔴 Expired
+{% else %}
+🟡 Pending
+{% endif %}
+</td>
+
+<td>{{ m.start_date }}</td>
+<td>{{ m.end_date }}</td>
+
+<td>
+{% if m.days_left_value != None %}
+{{ m.days_left_value }} days
+{% else %}
+-
+{% endif %}
+</td>
+
+<td>
+{% if m.status == "expired" %}
+<a href="{% url 'renew_membership' m.id %}">Renew</a>
+{% else %}
+-
+{% endif %}
+</td>
+
+</tr>
+
+{% if m.show_warning %}
+<tr>
+<td colspan="7" style="color:red">
+⚠️ Your membership expires soon
+</td>
+</tr>
+{% endif %}
+
+{% endfor %}
+
+</table>
+
+{% else %}
+<p>No membership yet.</p>
+{% endif %}

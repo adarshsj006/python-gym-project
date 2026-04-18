@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Registration</title>
+</head>
+
+<style>
+*,
+*:before,
+*:after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Open Sans', Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #081a33, #020b1a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+
+input,
+button {
+    border: none;
+    outline: none;
+    background: none;
+    font-family: inherit;
+}
+
+/* MAIN CARD */
+.cont {
+    width: 900px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+    padding: 60px 0;
+}
+
+/* FORM */
+.form {
+    width: 420px;
+    margin: auto;
+    padding: 40px;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.35);
+    animation: fadeUp 0.8s ease;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* HEADINGS */
+.form h2 {
+    font-size: 28px;
+    text-align: center;
+    margin-bottom: 30px;
+    color: #ffffff;
+}
+
+/* DJANGO FORM FIELDS */
+.form p {
+    margin-bottom: 22px;
+    text-align: center;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    color: #bfc7d5;
+    text-transform: uppercase;
+}
+
+/* INPUTS */
+input {
+    width: 100%;
+    padding: 10px 6px;
+    font-size: 15px;
+    text-align: center;
+    color: #ffffff;
+    border-bottom: 2px solid rgba(255,255,255,0.3);
+    transition: 0.3s ease;
+}
+
+input::placeholder {
+    color: #9aa4b2;
+}
+
+input:focus {
+    border-bottom-color: #e63946;
+    transform: scale(1.03);
+}
+
+/* ERROR MESSAGES */
+.errorlist {
+    list-style: none;
+    margin-top: 6px;
+    color: #ff6b6b;
+    font-size: 12px;
+    animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-4px); }
+    100% { transform: translateX(0); }
+}
+
+/* BUTTON */
+button {
+    width: 100%;
+    height: 42px;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #e63946, #b5172c);
+    color: #ffffff;
+    font-size: 15px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 30px;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 30px rgba(230, 57, 70, 0.6);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .cont {
+        width: 95%;
+    }
+    .form {
+        width: 90%;
+    }
+}
+</style>
+
+<body>
+<h1>TRAINER REGISTRATION FORM</h1>
+<div class="cont">
+    <form method="post" enctype="multipart/form-data">
+        <div class="form sign-in">
+            {% csrf_token %}
+            {{ form }}
+            {{ login_form }}
+            <button type="submit" class="submit">Sign In</button>
+           <a href="{% url 'home'%} " class="submit"> Back to home</a>
+
+        </div>
+    </form>
+</div>
+
+<script>
+    document.querySelector('.img__btn')?.addEventListener('click', function () {
+        document.querySelector('.cont').classList.toggle('s--signup');
+    });
+</script>
+
+</body>
+</html>

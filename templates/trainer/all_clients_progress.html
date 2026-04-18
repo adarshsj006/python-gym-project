@@ -1,0 +1,526 @@
+
+{% extends 'trainer/trainer_base.html' %}
+
+{% block content %}
+
+<title>Trainer Dashboard • Client Progress Tracker</title>
+    <!-- Font Awesome 6 (icons only, no functional impact) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: modern, clean, professional -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .progress-dashboard {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;   /* ✅ MOVE PADDING HERE */
+}
+
+        /* Main container */
+        .progress-dashboard {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Header section with modern design */
+        .dashboard-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .title-section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #166534, #22c55e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .title-section h2 i {
+            background: none;
+            color: #22c55e;
+            font-size: 2rem;
+        }
+
+        .title-section p {
+            color: #5a6e7c;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats-badge {
+            background: rgba(34, 197, 94, 0.12);
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #166534;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        /* Quick stats row */
+        .quick-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s ease;
+        }
+
+        .stat-card i {
+            font-size: 1.8rem;
+            color: #22c55e;
+        }
+
+        .stat-info .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #166534;
+            line-height: 1.2;
+        }
+
+        .stat-info .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7f8f;
+        }
+
+        /* Table container - modern glass card */
+        .table-glass-container {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 1.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        .client-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            min-width: 700px;
+        }
+
+        /* Fixed column widths for proper alignment */
+        .client-table th:nth-child(1),
+        .client-table td:nth-child(1) {
+            width: 25%;
+        }
+        
+        .client-table th:nth-child(2),
+        .client-table td:nth-child(2) {
+            width: 20%;
+        }
+        
+        .client-table th:nth-child(3),
+        .client-table td:nth-child(3) {
+            width: 35%;
+        }
+        
+        .client-table th:nth-child(4),
+        .client-table td:nth-child(4) {
+            width: 20%;
+        }
+
+        .client-table th {
+            text-align: left;
+            padding: 1.2rem 1.2rem 0.9rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #2c6e5c;
+            border-bottom: 2px solid rgba(34, 197, 94, 0.25);
+            background: rgba(248, 250, 252, 0.6);
+        }
+
+        .client-table td {
+            padding: 1rem 1.2rem 1rem 1.5rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            color: #2c4a3e;
+            vertical-align: middle;
+        }
+
+        .client-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Row hover effect - subtle, no functional impact */
+        .client-table tr:hover td {
+            background: rgba(34, 197, 94, 0.03);
+        }
+
+        /* User avatar style */
+        .user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #22c55e20, #16653420);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #166534;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #1f4a3a;
+        }
+
+        /* Plan badge */
+        .plan-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(34, 197, 94, 0.1);
+            padding: 0.3rem 0.9rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #166534;
+            white-space: nowrap;
+        }
+
+        /* Progress section - FIXED ALIGNMENT */
+        .progress-cell {
+    padding: 0.6rem 1.2rem !important;
+    vertical-align: middle;
+}
+
+.progress-wrapper {
+    display: flex;
+    align-items: center;   /* 🔥 THIS FIXES VERTICAL ALIGNMENT */
+    gap: 12px;
+    width: 100%;
+}
+
+.progress-percentage {
+    font-weight: 600;
+    color: #166534;
+    min-width: 55px;
+    text-align: right;
+    display: flex;
+    align-items: center;   /* 🔥 FIX TEXT CENTER */
+    justify-content: flex-end;
+    height: 100%;
+}
+
+.progress-bar-container {
+    background: rgba(0, 0, 0, 0.08);
+    border-radius: 20px;
+    height: 10px;          /* 🔥 MATCH CENTER LINE */
+    flex: 1;
+    display: flex;
+    align-items: center;   /* 🔥 CENTER BAR */
+}
+
+.progress-bar-fill {
+    background: linear-gradient(90deg, #22c55e, #15803d);
+    height: 100%;
+    border-radius: 20px;
+}
+
+        /* View button - NO animations that affect clickability */
+        .view-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #166534, #22c55e);
+            color: white;
+            padding: 0.55rem 1.2rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(34, 197, 94, 0.2);
+            white-space: nowrap;
+        }
+
+        .view-button i {
+            font-size: 0.8rem;
+        }
+
+        /* Only color and shadow changes on hover - NO transform, NO scale, NO movement */
+        .view-button:hover {
+            background: linear-gradient(135deg, #0f4a2a, #15803d);
+            box-shadow: 0 4px 10px rgba(34, 197, 94, 0.25);
+            text-decoration: none;
+            color: white;
+        }
+
+        .view-button:active {
+            transform: none;
+        }
+
+        /* Empty state styling */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7f8f;
+        }
+
+        /* Footer note */
+        .dashboard-footer {
+            margin-top: 1.5rem;
+            text-align: right;
+            font-size: 0.75rem;
+            color: #7c8f9e;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+
+            .title-section h2 {
+                font-size: 1.5rem;
+            }
+            .client-table th, .client-table td {
+                padding: 0.8rem 1rem;
+            }
+            .view-button {
+                padding: 0.4rem 1rem;
+                font-size: 0.8rem;
+            }
+            .progress-wrapper {
+                gap: 8px;
+            }
+            .progress-percentage {
+                min-width: 45px;
+                font-size: 0.8rem;
+            }
+        }
+        
+        @media (max-width: 640px) {
+            .client-table th:nth-child(1),
+            .client-table td:nth-child(1),
+            .client-table th:nth-child(2),
+            .client-table td:nth-child(2),
+            .client-table th:nth-child(3),
+            .client-table td:nth-child(3),
+            .client-table th:nth-child(4),
+            .client-table td:nth-child(4) {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="progress-dashboard">
+    <!-- Header Section - Enhanced Visual -->
+    <div class="dashboard-header">
+        <div class="title-section">
+            <h2>
+                <i class="fas fa-chart-line"></i>
+                Client Workout Progress
+            </h2>
+            <p>
+                <i class="fas fa-users"></i> Track client achievements · Monitor completion rates · View detailed analytics
+            </p>
+        </div>
+        <div class="stats-badge">
+            <i class="fas fa-calendar-check"></i> Active tracking
+        </div>
+    </div>
+
+    <!-- Quick Stats - Dynamically populated from template data -->
+    <div class="quick-stats" id="quickStats">
+        <div class="stat-card">
+            <i class="fas fa-users"></i>
+            <div class="stat-info">
+                <div class="stat-number" id="totalClients">—</div>
+                <div class="stat-label">Total Clients</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-chart-simple"></i>
+            <div class="stat-info">
+                <div class="stat-number" id="avgProgress">—</div>
+                <div class="stat-label">Avg Progress</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-trophy"></i>
+            <div class="stat-info">
+                <div class="stat-number" id="completedCount">—</div>
+                <div class="stat-label">Completed ≥80%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Section - Enhanced Glass Design, Preserves ALL Original Data Structure -->
+    <div class="table-glass-container">
+        <table class="client-table">
+            <thead>
+                <tr>
+                    <th><i class="fas fa-user-circle"></i> User</th>
+                    <th><i class="fas fa-clipboard-list"></i> Plan</th>
+                    <th><i class="fas fa-chart-line"></i> Progress</th>
+                    <th><i class="fas fa-eye"></i> View</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for uw in user_workouts %}
+                <tr>
+                    <!-- User column with avatar enhancement -->
+                    <td>
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <span class="user-name">{{ uw.client.username }}</span>
+                        </div>
+                    </td>
+
+                    <!-- Plan column with badge style -->
+                    <td>
+                        <span class="plan-badge">
+                            <i class="fas fa-dumbbell"></i>
+                            {{ uw.plan.name }}
+                        </span>
+                    </td>
+
+                    <!-- Progress column: FIXED ALIGNMENT with flexbox that doesn't wrap -->
+                    <td class="progress-cell">
+                        <div class="progress-wrapper">
+                            <span class="progress-percentage">
+                                <i class="fas fa-percent"></i> {{ uw.progress }}%
+                            </span>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" style="width: {{ uw.progress }}%;"></div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- View column: preserves original URL with enhanced button styling -->
+                    <td>
+                        <a href="{% url 'trainer_client_detail' uw.client.id %}" class="view-button">
+                            <i class="fas fa-arrow-right"></i>
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        <i class="fas fa-folder-open" style="font-size: 2rem; opacity: 0.5; margin-bottom: 10px; display: block;"></i>
+                        No clients assigned yet
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer with additional context -->
+    <div class="dashboard-footer">
+        <i class="fas fa-chart-simple"></i>
+        <span>Progress based on completed workouts</span>
+        <i class="fas fa-circle" style="font-size: 0.4rem; color: #22c55e;"></i>
+        <span>Updated in real-time</span>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // COSMETIC STATS CALCULATION - PURELY VISUAL ENHANCEMENT
+    // Reads data from the rendered table to populate quick stats.
+    // Does NOT alter any button behavior or interfere with original functionality.
+    // ============================================================
+    (function updateDashboardStats() {
+        try {
+            // Get all progress values from the table
+            const progressSpans = document.querySelectorAll('.progress-percentage');
+            let progressValues = [];
+            
+            progressSpans.forEach(span => {
+                let text = span.innerText.replace('%', '').replace(/[^0-9.]/g, '');
+                let progress = parseFloat(text);
+                if (!isNaN(progress)) {
+                    progressValues.push(progress);
+                }
+            });
+            
+            const totalClients = progressValues.length;
+            
+            // Calculate average progress
+            let avgProgress = 0;
+            if (progressValues.length > 0) {
+                const sum = progressValues.reduce((a, b) => a + b, 0);
+                avgProgress = (sum / progressValues.length).toFixed(1);
+            }
+            
+            // Count clients with progress >= 80%
+            const highAchievers = progressValues.filter(p => p >= 80).length;
+            
+            // Update the stats display
+            const totalClientsEl = document.getElementById('totalClients');
+            const avgProgressEl = document.getElementById('avgProgress');
+            const completedCountEl = document.getElementById('completedCount');
+            
+            if (totalClientsEl) totalClientsEl.innerText = totalClients;
+            if (avgProgressEl) avgProgressEl.innerText = avgProgress + '%';
+            if (completedCountEl) completedCountEl.innerText = highAchievers;
+            
+        } catch(e) {
+            console.debug("Stats update (cosmetic):", e);
+        }
+    })();
+    
+    // Ensure stats are calculated after DOM is fully loaded
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', updateDashboardStats);
+    } else {
+        updateDashboardStats();
+    }
+</script>
+</body>
+{% endblock %}

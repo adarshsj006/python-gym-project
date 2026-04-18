@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin · Schedule Form (STRONGMAN) – enhanced colors</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts Inter (gym/athletic) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        /* === DARK GYM THEME – EVERY ITEM NOW POPS WITH VIBRANT COLORS === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0e14;  /* deeper black base */
+            background-image: radial-gradient(circle at 30% 40%, rgba(255, 200, 0, 0.04) 0%, transparent 40%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .form-container {
+            max-width: 800px;
+            width: 100%;
+            background: #131b26;  /* rich dark blue-gray */
+            border-radius: 40px;
+            box-shadow: 0 30px 60px -15px #000000cc, 0 0 0 1px #ffb80040 inset, 0 0 20px #ffb80020;
+            overflow: hidden;
+            border: 1px solid #ffb800;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #0f1a24, #1e2c3a);
+            border-bottom: 4px solid #ffb800;
+            color: white;
+            padding: 2.2rem 2.8rem;
+            position: relative;
+        }
+
+        .form-header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .form-header h1 i {
+            font-size: 2.6rem;
+            color: #ffb800;
+            filter: drop-shadow(0 0 8px #ffb800);
+            text-shadow: 0 0 10px #ffb80080;
+        }
+
+        .form-header h1 span {
+            background: linear-gradient(145deg, #fff7b0, #ffb800);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+            text-shadow: 0 2px 5px #ffb80040;
+        }
+
+        .form-header p {
+            color: #bcd0f0 !important;
+            font-weight: 500;
+            margin-top: 0.7rem;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .form-header p i {
+            color: #ffb800;
+            font-size: 1.2rem;
+        }
+
+        .form-body {
+            padding: 2.8rem;
+            background: #111a24;  /* solid dark backdrop */
+        }
+
+        /* === FORM ITEMS – now every single element has high visibility === */
+        .form-body p {
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            background: #1b2633;        /* dark card for each field */
+            padding: 1.3rem 1.8rem;
+            border-radius: 28px;
+            border: 1px solid #2e4057;
+            box-shadow: 0 6px 0 #0b1015;
+            transition: all 0.15s ease;
+        }
+
+        .form-body p:hover {
+            border-color: #ffb800;
+            box-shadow: 0 6px 0 #ffb80030, 0 0 15px #ffb80020;
+            background: #1f2d3f;
+        }
+
+        /* LABELS – bright, unmissable */
+        .form-body label {
+            font-weight: 800;
+            color: #ffe484;              /* bright pastel yellow */
+            margin-bottom: 0.7rem;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-body label::before {
+            content: '\f135';              /* dumbbell fontawesome */
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            color: #ffb800;
+            font-size: 1rem;
+            margin-right: 6px;
+        }
+
+        /* special case for checkbox/radio labels (they don't need the before icon) */
+        .form-body input[type="checkbox"] + label::before,
+        .form-body input[type="radio"] + label::before {
+            content: none;
+        }
+
+        /* INPUT FIELDS – very clear, with high contrast */
+        .form-body input,
+        .form-body select,
+        .form-body textarea {
+            padding: 1rem 1.4rem;
+            border: 2px solid #3e5570;
+            border-radius: 60px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            background: #0f1a24;
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: inset 0 2px 5px #00000060;
+        }
+
+        .form-body input::placeholder,
+        .form-body textarea::placeholder {
+            color: #90a9c5;
+            font-weight: 500;
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .form-body input:focus,
+        .form-body select:focus,
+        .form-body textarea:focus {
+            outline: none;
+            border-color: #ffb800;
+            background: #1f3142;
+            box-shadow: 0 0 0 5px #ffb80030, inset 0 2px 8px black;
+            color: #fff9e6;
+        }
+
+        /* SELECT DROPDOWN – custom arrow + bright color */
+        .form-body select {
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="%23ffb800" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 1.5rem center;
+            background-size: 1.4rem;
+            background-color: #0f1a24;
+            color: #ffdf99;
+            font-weight: 600;
+        }
+
+        .form-body select option {
+            background: #1f2f40;
+            color: #ffffff;
+            font-weight: 500;
+            padding: 10px;
+        }
+
+        /* CHECKBOX / RADIO – larger, glowing */
+        .form-body input[type="checkbox"],
+        .form-body input[type="radio"] {
+            width: 1.4rem;
+            height: 1.4rem;
+            accent-color: #ffb800;
+            box-shadow: 0 0 0 2px #ffb800, 0 0 10px #ffb800;
+            transform: scale(1.1);
+            margin-right: 0.9rem;
+            background: #1e2a37;
+        }
+
+        /* HELP TEXT – now in bright teal / cyan, impossible to miss */
+        .form-body .helptext {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #6bc9ff;           /* bright sky blue */
+            margin-top: 0.7rem;
+            padding: 0.5rem 1.2rem;
+            background: #0e1b2b;
+            border-radius: 50px;
+            border-left: 6px solid #ffb800;
+            box-shadow: 0 2px 8px black;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .form-body .helptext i {
+            color: #ffb800;
+            margin-right: 6px;
+        }
+
+        /* ERROR LIST – glowing red */
+        .errorlist {
+            list-style: none;
+            color: #ffa07a;            /* light salmon */
+            font-weight: 800;
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+            padding: 0.5rem 1.2rem;
+            background: #4a1e2f;
+            border-radius: 60px;
+            border: 1px solid #ff6b6b;
+            box-shadow: 0 0 12px #ff4444a0;
+            display: inline-block;
+            text-transform: uppercase;
+        }
+
+        .errorlist li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .errorlist li::before {
+            content: '\f071';   /* exclamation triangle */
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            color: #ffb800;
+        }
+
+        /* TIME NOTE – bright visible block */
+        .time-slot-note {
+            background: #1f3145;
+            border-radius: 60px;
+            padding: 1rem 2rem;
+            margin: 1.8rem 0 1.2rem;
+            color: #ffecaa;
+            font-size: 1rem;
+            font-weight: 600;
+            border-left: 8px solid #ffb800;
+            box-shadow: 0 4px 0 #0b1117;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .time-slot-note i {
+            color: #ffb800;
+            font-size: 1.6rem;
+            filter: drop-shadow(0 0 5px gold);
+        }
+
+        /* BUTTONS – max visibility */
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 3rem;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #ffb800, #ffd966);
+            color: #0b0f15;
+            border: none;
+            padding: 1.1rem 3.2rem;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 10px 20px #ffb80080, 0 0 20px #ffb800;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border: 1px solid #ffe484;
+        }
+
+        .btn-primary i {
+            color: #111;
+            font-size: 1.4rem;
+            filter: drop-shadow(0 2px 2px black);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(145deg, #ffcf4a, #ffe484);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px #ffb800, 0 0 30px #ffdd55;
+            color: #000;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #ffd966;
+            border: 3px solid #ffb800;
+            padding: 1rem 2.5rem;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            backdrop-filter: blur(4px);
+            background: #1a2633b0;
+        }
+
+        .btn-secondary i {
+            color: #ffb800;
+            font-size: 1.3rem;
+        }
+
+        .btn-secondary:hover {
+            background: #ffb800;
+            color: #0b0f15;
+            border-color: #ffffff;
+            box-shadow: 0 0 25px gold;
+        }
+
+        .btn-secondary:hover i {
+            color: #0f1a24;
+        }
+
+        /* category rows (pt / group) – extra glowing */
+        p:has(#id_pt_category),
+        p:has(#id_group_category) {
+            border-left: 10px solid #ffb800;
+            background: #1f2f42;
+            box-shadow: 0 0 30px #ffb80040;
+        }
+
+        p:has(#id_pt_category) label,
+        p:has(#id_group_category) label {
+            color: #ffd966;
+            text-shadow: 0 0 5px #ffb800;
+        }
+
+        /* responsive */
+        @media (max-width: 600px) {
+            .form-header {
+                padding: 1.6rem;
+            }
+            .form-header h1 {
+                font-size: 1.8rem;
+            }
+            .form-body {
+                padding: 1.8rem;
+            }
+            .form-body p {
+                padding: 1rem 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="form-header">
+            <h1>
+                <i class="fas {% if schedule %}fa-dumbbell{% else %}fa-calendar-plus{% endif %}"></i>
+                <span>
+                    {% if schedule %}
+                        EDIT: {{ schedule.title|upper }}
+                    {% else %}
+                        NEW IRON SESSION
+                    {% endif %}
+                </span>
+            </h1>
+            <p>
+                <i class="fas fa-fire"></i> every field is pumped and ready – <span style="color:#ffb800; font-weight:700;">just lift it</span>
+            </p>
+        </div>
+
+        <div class="form-body">
+            <form method="post">
+                {% csrf_token %}
+
+                <!-- Django form rendered as paragraphs, but now each item glows -->
+                {{ form.as_p }}
+
+                <!-- extra hint with bright colors -->
+                <div class="time-slot-note">
+                    <i class="fas fa-clock"></i>
+                    <span>⏱️ use <strong style="color:#ffb800;">24h format</strong> · e.g., 15:30 for 3:30pm · time to crush it</span>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'admin_schedule_list' %}" class="btn-secondary">
+                        <i class="fas fa-arrow-left"></i> BACK TO LIST
+                    </a>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-check-circle"></i>
+                        {% if schedule %}UPDATE SESSION{% else %}CREATE SESSION{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+            document.addEventListener('DOMContentLoaded', function () {
+                const sessionTypeSelect = document.getElementById('id_session_type');
+                if (!sessionTypeSelect) return;
+
+                const ptField = document.getElementById('id_pt_category');
+                const groupField = document.getElementById('id_group_category');
+
+                let ptRow = ptField ? ptField.closest('p') : null;
+                let groupRow = groupField ? groupField.closest('p') : null;
+
+                function toggleCategories() {
+                    const selectedVal = sessionTypeSelect.value;   // 'pt', 'group', or other
+
+                    if (ptRow) {
+                        ptRow.style.display = (selectedVal === 'pt') ? 'flex' : 'none';
+                    }
+                    if (groupRow) {
+                        groupRow.style.display = (selectedVal === 'group') ? 'flex' : 'none';
+                    }
+                }
+
+                toggleCategories();
+                sessionTypeSelect.addEventListener('change', toggleCategories);
+            });
+        })();
+    </script>
+    <!-- small enhancement to show help text icons if needed -->
+    <script>
+        (function() {
+            // add little icon to every .helptext for extra pop
+            const helpTexts = document.querySelectorAll('.helptext');
+            helpTexts.forEach(el => {
+                if (!el.innerHTML.includes('<i')) {
+                    el.innerHTML = '<i class="fas fa-circle-info" style="color:#ffb800; margin-right:8px;"></i>' + el.innerHTML;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

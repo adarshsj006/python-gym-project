@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login</title>
+
+<style>
+/* RESET */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Open Sans', sans-serif;
+}
+
+/* THEME VARIABLES */
+:root {
+    --bg-dark: #020b1a;
+    --card-bg: rgba(255,255,255,0.08);
+    --primary: #e63946;
+    --text: #ffffff;
+}
+
+body.light {
+    --bg-dark: #f2f4f8;
+    --card-bg: #ffffff;
+    --text: #020b1a;
+}
+
+/* BODY */
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a1a33, var(--bg-dark));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text);
+    transition: 0.4s ease;
+}
+
+/* CARD */
+.cont {
+    width: 100%;
+    max-width: 420px;
+    padding: 45px 40px;
+    border-radius: 20px;
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    animation: slideIn 1s ease;
+}
+
+/* ANIMATION */
+@keyframes slideIn {
+    from {opacity:0; transform: translateY(30px);}
+    to {opacity:1; transform: translateY(0);}
+}
+
+/* HEADER */
+h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 28px;
+}
+
+/* FLOATING INPUT */
+.field {
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.field input {
+    width: 100%;
+    padding: 12px 10px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid rgba(255,255,255,0.4);
+    color: var(--text);
+    font-size: 16px;
+}
+
+.field label {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #bbb;
+    pointer-events: none;
+    transition: 0.3s ease;
+}
+
+.field input:focus,
+.field input:valid {
+    border-bottom-color: var(--primary);
+}
+
+.field input:focus + label,
+.field input:valid + label {
+    top: -6px;
+    font-size: 12px;
+    color: var(--primary);
+}
+
+/* PASSWORD TOGGLE */
+.toggle-pass {
+    position: absolute;
+    right: 10px;
+    top: 14px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--primary);
+}
+
+/* FORGOT */
+.forgot-pass {
+    text-align: right;
+    font-size: 12px;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.forgot-pass:hover {
+    color: var(--primary);
+}
+
+/* BUTTON */
+button {
+    width: 100%;
+    height: 45px;
+    border-radius: 30px;
+    border: none;
+    background: linear-gradient(135deg, #e63946, #b5172c);
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    box-shadow: 0 10px 25px rgba(230,57,70,0.6);
+    transform: translateY(-2px);
+}
+
+/* SUCCESS */
+.success {
+    display: none;
+    text-align: center;
+    font-size: 18px;
+    margin-top: 20px;
+    color: #4cff7a;
+    animation: pop 0.6s ease;
+}
+
+@keyframes pop {
+    0% {transform: scale(0.8);}
+    100% {transform: scale(1);}
+}
+
+/* SIGN UP */
+.text-center {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.text-center a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* TOGGLE THEME */
+.theme-toggle {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #fff;
+}
+
+/* RESPONSIVE */
+@media (max-width: 480px) {
+    .cont {
+        padding: 35px 25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="theme-toggle" onclick="toggleTheme()">🌓 Theme</div>
+
+<form method="post" onsubmit="loginSuccess(event)">
+{% csrf_token %}
+
+<div class="cont">
+    <h2>Welcome Back</h2>
+
+    <div class="field">
+        <input type="text" name="uname" required>
+        <label>Username</label>
+    </div>
+
+    <div class="field">
+        <input id="password" type="password" name="pass" required>
+        <label>Password</label>
+        <span class="toggle-pass" onclick="togglePassword()">Show</span>
+    </div>
+
+    <div class="forgot-pass">Forgot password?</div>
+
+   <button type="submit" class="submit">Sign In</button>
+
+
+    <div class="success" id="successMsg">✔ Login Successful</div>
+
+    <div class="text-center">
+        Don’t have an account?
+        <a href="">Sign up</a>
+    </div>
+
+</div>
+</form>
+
+<script>
+function togglePassword() {
+    const p = document.getElementById("password");
+    p.type = p.type === "password" ? "text" : "password";
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+}
+
+function loginSuccess(e) {
+    e.preventDefault();
+    document.getElementById("successMsg").style.display = "block";
+}
+</script>
+
+</body>
+</html>
+
+
+
+
+
+user view schedule\\\
+{% extends 'user/user_base.html' %}
+{% block content %}
+
+<style>
+    /* Enhanced Scheduling Styles */
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #7209b7;
+        --success-color: #4cc9f0;
+        --warning-color: #f72585;
+        --light-bg: #f8f9fa;
+    }
+
+    .scheduling-header {
+        background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+        border-radius: 20px;
+        padding: 30px;
+        color: white;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(67, 97, 238, 0.3);
+        animation: slideDown 0.6s ease-out;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .filter-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    .schedule-table-container {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        animation: fadeIn 1s ease-out;
+    }
+
+    .table-header {
+        background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+        color: white;
+        padding: 20px;
+    }
+
+    .table {
+        margin: 0;
+    }
+
+    .table thead th {
+        background: rgba(67, 97, 238, 0.05);
+        color: #4361ee;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+        border: none;
+        padding: 15px;
+        position: relative;
+    }
+
+    .table thead th::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 15px;
+        right: 15px;
+        height: 2px;
+        background: linear-gradient(90deg, #4361ee, #7209b7);
+    }
+
+    .table tbody tr {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .table tbody tr:hover {
+        background: rgba(67, 97, 238, 0.03);
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.1);
+    }
+
+    .table tbody td {
+        padding: 20px 15px;
+        vertical-align: middle;
+        border: none;
+    }
+
+    .session-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin: 2px;
+    }
+
+    .badge-available {
+        background: rgba(76, 201, 240, 0.15);
+        color: #4cc9f0;
+    }
+
+    .badge-upcoming {
+        background: rgba(67, 97, 238, 0.15);
+        color: #4361ee;
+    }
+
+    .badge-full {
+        background: rgba(247, 37, 133, 0.15);
+        color: #f72585;
+    }
+
+    .trainer-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #4361ee;
+        margin-right: 10px;
+    }
+
+    .time-slot {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 15px;
+        background: rgba(67, 97, 238, 0.1);
+        border-radius: 10px;
+        margin: 5px 0;
+    }
+
+    .time-slot iconify-icon {
+        margin-right: 8px;
+        color: #4361ee;
+    }
+
+    .booking-btn {
+        background: linear-gradient(135deg, #4361ee 0%, #7209b7 100%);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        color: white;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+    }
+
+    .booking-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3);
+        color: white;
+    }
+
+    .booking-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s;
+    }
+
+    .booking-btn:hover::before {
+        left: 100%;
+    }
+
+    .booking-btn iconify-icon {
+        margin-right: 8px;
+    }
+
+    .no-sessions {
+        text-align: center;
+        padding: 50px 20px;
+    }
+
+    .no-sessions iconify-icon {
+        font-size: 4rem;
+        color: #4361ee;
+        margin-bottom: 20px;
+        opacity: 0.3;
+    }
+
+    .session-card-view {
+        display: none;
+    }
+
+    @media (max-width: 768px) {
+        .table-responsive {
+            display: none;
+        }
+
+        .session-card-view {
+            display: block;
+        }
+
+        .session-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #4361ee;
+        }
+    }
+
+    /* Custom Filters */
+    .custom-select {
+        border: 2px solid rgba(67, 97, 238, 0.2);
+        border-radius: 10px;
+        padding: 10px 15px;
+        transition: all 0.3s ease;
+    }
+
+    .custom-select:focus {
+        border-color: #4361ee;
+        box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+    }
+
+    .filter-btn {
+        background: #4361ee;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        transition: all 0.3s ease;
+    }
+
+    .filter-btn:hover {
+        background: #3a0ca3;
+        transform: translateY(-2px);
+    }
+
+    /* Loading Animation */
+    .loading-skeleton {
+        display: none;
+    }
+
+    .skeleton-row {
+        height: 60px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+        border-radius: 10px;
+        margin: 10px 0;
+    }
+
+    @keyframes loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    /* Tooltip */
+    .tooltip-custom {
+        position: relative;
+        display: inline-block;
+    }
+
+    .tooltip-custom .tooltiptext {
+        visibility: hidden;
+        width: 200px;
+        background-color: #333;
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 5px;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        margin-left: -100px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        font-size: 0.85rem;
+    }
+
+    .tooltip-custom:hover .tooltiptext {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    /* Animations */
+    .fade-in {
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+</style>
+
+<div class="scheduling-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="display-6 mb-3">
+                <iconify-icon icon="solar:calendar-add-bold-duotone" class="me-3"></iconify-icon>
+                Available Training Sessions
+            </h1>
+            <p class="lead mb-0">Book your personalized training sessions with our certified trainers</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <div class="d-flex align-items-center justify-content-md-end">
+                <iconify-icon icon="solar:clock-circle-bold" class="fs-1 me-3 opacity-75"></iconify-icon>
+                <div>
+                    <h5 class="mb-0" id="currentTime"></h5>
+                    <small class="opacity-75" id="currentDate"></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<!--<div class="filter-container">-->
+<!--    <div class="row g-3">-->
+<!--        <div class="col-md-3">-->
+<!--            <label class="form-label fw-semibold">-->
+<!--                <iconify-icon icon="solar:calendar-bold" class="me-2"></iconify-icon>-->
+<!--                Filter by Date-->
+<!--            </label>-->
+<!--            <input type="date" class="form-control custom-select" id="dateFilter">-->
+<!--        </div>-->
+<!--        <div class="col-md-3">-->
+<!--            <label class="form-label fw-semibold">-->
+<!--                <iconify-icon icon="solar:clock-circle-bold" class="me-2"></iconify-icon>-->
+<!--                Time Range-->
+<!--            </label>-->
+<!--            <select class="form-select custom-select" id="timeFilter">-->
+<!--                <option value="all">All Times</option>-->
+<!--                <option value="morning">Morning (6AM-12PM)</option>-->
+<!--                <option value="afternoon">Afternoon (12PM-5PM)</option>-->
+<!--                <option value="evening">Evening (5PM-10PM)</option>-->
+<!--            </select>-->
+<!--        </div>-->
+<!--        <div class="col-md-3">-->
+<!--            <label class="form-label fw-semibold">-->
+<!--                <iconify-icon icon="solar:users-group-rounded-bold" class="me-2"></iconify-icon>-->
+<!--                Trainer-->
+<!--            </label>-->
+<!--            <select class="form-select custom-select" id="trainerFilter">-->
+<!--                <option value="all">All Trainers</option>-->
+<!--                {% for session in data|slice:":5" %}-->
+<!--                <option value="{{ session.trainer.id }}">{{ session.trainer }}</option>-->
+<!--                {% endfor %}-->
+<!--            </select>-->
+<!--        </div>-->
+<!--        <div class="col-md-3 d-flex align-items-end">-->
+<!--            <button class="btn filter-btn w-100" id="applyFilters">-->
+<!--                <iconify-icon icon="solar:filter-bold" class="me-2"></iconify-icon>-->
+<!--                Apply Filters-->
+<!--            </button>-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; Quick Stats &ndash;&gt;-->
+<!--    <div class="row mt-4">-->
+<!--        <div class="col-12">-->
+<!--            <div class="d-flex flex-wrap gap-3">-->
+<!--                <div class="d-flex align-items-center bg-light rounded-3 p-3">-->
+<!--                    <div class="bg-primary bg-opacity-10 p-2 rounded-circle me-3">-->
+<!--                        <iconify-icon icon="solar:calendar-mark-bold" class="fs-4 text-primary"></iconify-icon>-->
+<!--                    </div>-->
+<!--                    <div>-->
+<!--                        <h6 class="mb-0">Total Sessions</h6>-->
+<!--                        <h4 class="mb-0" id="totalSessions">{{ data|length }}</h4>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                <div class="d-flex align-items-center bg-light rounded-3 p-3">-->
+<!--                    <div class="bg-success bg-opacity-10 p-2 rounded-circle me-3">-->
+<!--                        <iconify-icon icon="solar:clock-circle-bold" class="fs-4 text-success"></iconify-icon>-->
+<!--                    </div>-->
+<!--                    <div>-->
+<!--                        <h6 class="mb-0">Available Today</h6>-->
+<!--                        <h4 class="mb-0" id="availableToday">0</h4>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                <div class="d-flex align-items-center bg-light rounded-3 p-3">-->
+<!--                    <div class="bg-warning bg-opacity-10 p-2 rounded-circle me-3">-->
+<!--                        <iconify-icon icon="solar:users-group-rounded-bold" class="fs-4 text-warning"></iconify-icon>-->
+<!--                    </div>-->
+<!--                    <div>-->
+<!--                        <h6 class="mb-0">Trainers Online</h6>-->
+<!--                        <h4 class="mb-0" id="trainersOnline">3</h4>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--</div>-->
+
+<!-- Loading Skeleton -->
+<div class="loading-skeleton" id="loadingSkeleton">
+    {% for i in "123" %}
+    <div class="skeleton-row"></div>
+    {% endfor %}
+</div>
+
+<!-- Desktop Table View -->
+<div class="schedule-table-container">
+    <div class="table-header">
+        <h5 class="mb-0">
+            <iconify-icon icon="solar:list-check-bold" class="me-2"></iconify-icon>
+            Available Training Sessions
+        </h5>
+        <p class="mb-0 opacity-75">Click "Book Appointment" to reserve your spot</p>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover" id="sessionsTable">
+            <thead>
+                <tr>
+                    <th scope="col">
+                        <iconify-icon icon="solar:sort-bold" class="me-2"></iconify-icon>
+                        #
+                    </th>
+                    <th scope="col">
+                        <iconify-icon icon="solar:calendar-bold" class="me-2"></iconify-icon>
+                        Date
+                    </th>
+                    <th scope="col">
+                        <iconify-icon icon="solar:clock-bold" class="me-2"></iconify-icon>
+                        Start Time
+                    </th>
+                    <th scope="col">
+                        <iconify-icon icon="solar:clock-bold" class="me-2"></iconify-icon>
+                        End Time
+                    </th>
+                    <th scope="col">
+                        <iconify-icon icon="solar:user-circle-bold" class="me-2"></iconify-icon>
+                        Trainer
+                    </th>
+                    <th scope="col">
+                        <iconify-icon icon="solar:dollar-bold" class="me-2"></iconify-icon>
+                        Amount
+                    </th>
+                    <th scope="col">
+                        <iconify-icon icon="solar:clock-circle-bold" class="me-2"></iconify-icon>
+                        Created
+                    </th>
+                    <th scope="col">
+                        <iconify-icon icon="solar:layers-bold" class="me-2"></iconify-icon>
+                        Sessions
+                    </th>
+                    <th scope="col">
+                        <iconify-icon icon="solar:calendar-mark-bold" class="me-2"></iconify-icon>
+                        Available Days
+                    </th>
+                    <th scope="col">
+                        <iconify-icon icon="solar:bookmark-bold" class="me-2"></iconify-icon>
+                        Action
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                {% for i in data %}
+                <tr class="fade-in" style="animation-delay: {{ forloop.counter0|divisibleby:2|yesno:'0s,0.1s' }}">
+                    <th scope="row" class="fw-semibold">{{ forloop.counter }}</th>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <iconify-icon icon="solar:calendar-mark-bold" class="text-primary me-2"></iconify-icon>
+                            <span class="fw-medium">{{ i.date }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="time-slot">
+                            <iconify-icon icon="solar:play-bold"></iconify-icon>
+                            {{ i.start_time }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="time-slot">
+                            <iconify-icon icon="solar:pause-bold"></iconify-icon>
+                            {{ i.end_time }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <img src="{{ i.Profile_image }"
+                                 alt="{{ i.trainer }}"
+                                 class="trainer-avatar"
+                                 onerror="this.src='https://ui-avatars.com/api/?name={{ i.trainer }}&background=4361ee&color=fff'">
+                            <span class="fw-semibold">}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark p-2">
+                            <iconify-icon icon="solar:dollar-bold" class="me-1"></iconify-icon>
+                            ${{ i.total_amount }}
+                        </span>
+                    </td>
+                    <td>
+                        <small class="text-muted">{{ i.created|date:"M d, Y" }}</small>
+                    </td>
+                    <td>
+                        <span class="session-badge badge-upcoming">{{ i.total_sessions }} sessions</span>
+                    </td>
+                    <td>
+                        <div class="tooltip-custom">
+                            <span class="session-badge badge-available">
+                                {{ i.available_days }} days
+                            </span>
+                            <span class="tooltiptext">
+                                Available for {{ i.available_days }} days from booking date
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <a href="{% url 'use_booking_appoinment' i.id %}"
+                           class="booking-btn pulse">
+                            <iconify-icon icon="solar:bookmark-square-bold"></iconify-icon>
+                            Book Now
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" class="text-center py-5">
+                        <div class="no-sessions">
+                            <iconify-icon icon="solar:calendar-cancel-bold"></iconify-icon>
+                            <h4 class="mt-3">No Sessions Available</h4>
+                            <p class="text-muted">Check back later for new training sessions</p>
+                            <a href="{% url 'customer_scheduling_View' %}" class="btn btn-primary mt-2">
+                                <iconify-icon icon="solar:refresh-bold" class="me-2"></iconify-icon>
+                                Refresh
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Mobile Card View -->
+<!--<div class="session-card-view mt-4">-->
+<!--    {% for i in data %}-->
+<!--    <div class="session-card fade-in" style="animation-delay: {{ forloop.counter0|divisibleby:2|yesno:'0s,0.1s' }}">-->
+<!--        <div class="d-flex justify-content-between align-items-start mb-3">-->
+<!--            <div>-->
+<!--                <h6 class="mb-1">-->
+<!--                    <iconify-icon icon="solar:calendar-mark-bold" class="me-2 text-primary"></iconify-icon>-->
+<!--                    {{ i.date }}-->
+<!--                </h6>-->
+<!--&lt;!&ndash;                &ndash;&gt;-->
+<!--            </div>-->
+<!--            <span class="session-badge badge-upcoming">{{ i.total_sessions }} sessions</span>-->
+<!--        </div>-->
+
+<!--        <div class="row g-2 mb-3">-->
+<!--            <div class="col-6">-->
+<!--                <div class="bg-light rounded-3 p-2 text-center">-->
+<!--                    <small class="text-muted d-block">Start Time</small>-->
+<!--                    <strong>{{ i.start_time }}</strong>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--            <div class="col-6">-->
+<!--                <div class="bg-light rounded-3 p-2 text-center">-->
+<!--                    <small class="text-muted d-block">End Time</small>-->
+<!--                    <strong>{{ i.end_time }}</strong>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="d-flex justify-content-between align-items-center">-->
+<!--            <div>-->
+<!--                <span class="badge bg-light text-dark p-2">-->
+<!--                    <iconify-icon icon="solar:dollar-bold" class="me-1"></iconify-icon>-->
+<!--                    ${{ i.total_amount }}-->
+<!--                </span>-->
+<!--            </div>-->
+<!--            <a href="{% url 'use_booking_appoinment' i.id %}" class="booking-btn">-->
+<!--                <iconify-icon icon="solar:bookmark-square-bold"></iconify-icon>-->
+<!--                Book-->
+<!--            </a>-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--    <div class="text-center py-5">-->
+<!--        <iconify-icon icon="solar:calendar-cancel-bold" class="fs-1 text-muted"></iconify-icon>-->
+<!--        <h4 class="mt-3">No Sessions Available</h4>-->
+<!--        <p class="text-muted">Check back later for new training sessions</p>-->
+<!--    </div>-->
+<!--  {% endfor %}-->
+<!--</div>-->
+
+<!-- JavaScript for Enhanced Interactivity -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Update current time and date
+        function updateDateTime() {
+            const now = new Date();
+            const timeElement = document.getElementById('currentTime');
+            const dateElement = document.getElementById('currentDate');
+
+            if (timeElement) {
+                timeElement.textContent = now.toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                });
+            }
+
+            if (dateElement) {
+                dateElement.textContent = now.toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            }
+        }
+
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // Filter functionality
+        const applyFiltersBtn = document.getElementById('applyFilters');
+        const dateFilter = document.getElementById('dateFilter');
+        const timeFilter = document.getElementById('timeFilter');
+        const trainerFilter = document.getElementById('trainerFilter');
+
+        if (applyFiltersBtn) {
+            applyFiltersBtn.addEventListener('click', function() {
+                const loadingSkeleton = document.getElementById('loadingSkeleton');
+                const tableBody = document.getElementById('tableBody');
+
+                // Show loading skeleton
+                if (loadingSkeleton) loadingSkeleton.style.display = 'block';
+                if (tableBody) tableBody.style.opacity = '0.5';
+
+                // Simulate filtering (replace with actual AJAX call)
+                setTimeout(() => {
+                    if (loadingSkeleton) loadingSkeleton.style.display = 'none';
+                    if (tableBody) tableBody.style.opacity = '1';
+
+                    // Show notification
+                    showNotification('Filters applied successfully!', 'success');
+                }, 1000);
+            });
+        }
+
+        // Calculate available today
+        function calculateAvailableToday() {
+            const today = new Date().toISOString().split('T')[0];
+            let availableToday = 0;
+
+            document.querySelectorAll('[data-date]').forEach(element => {
+                if (element.dataset.date === today) {
+                    availableToday++;
+                }
+            });
+
+            const availableTodayElement = document.getElementById('availableToday');
+            if (availableTodayElement) {
+                availableTodayElement.textContent = availableToday;
+            }
+        }
+
+        // Add data-date attributes to table rows
+        document.querySelectorAll('#tableBody tr').forEach((row, index) => {
+            const dateCell = row.querySelector('td:nth-child(2)');
+            if (dateCell) {
+                row.dataset.date = dateCell.textContent.trim();
+            }
+        });
+
+        calculateAvailableToday();
+
+        // Sort table functionality
+        let sortDirection = {};
+
+        document.querySelectorAll('#sessionsTable th').forEach((th, index) => {
+            th.style.cursor = 'pointer';
+            th.addEventListener('click', () => {
+                sortTable(index);
+            });
+        });
+
+        function sortTable(columnIndex) {
+            const table = document.getElementById('sessionsTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+
+            sortDirection[columnIndex] = !sortDirection[columnIndex];
+
+            rows.sort((a, b) => {
+                let aValue = a.cells[columnIndex].textContent.trim();
+                let bValue = b.cells[columnIndex].textContent.trim();
+
+                // Handle numeric values
+                if (columnIndex === 0 || columnIndex === 7 || columnIndex === 8) {
+                    aValue = parseInt(aValue) || 0;
+                    bValue = parseInt(bValue) || 0;
+                }
+
+                // Handle date values
+                if (columnIndex === 1) {
+                    aValue = new Date(aValue);
+                    bValue = new Date(bValue);
+                }
+
+                // Handle time values
+                if (columnIndex === 2 || columnIndex === 3) {
+                    aValue = convertTimeToMinutes(aValue);
+                    bValue = convertTimeToMinutes(bValue);
+                }
+
+                // Handle currency values
+                if (columnIndex === 5) {
+                    aValue = parseFloat(aValue.replace('$', '')) || 0;
+                    bValue = parseFloat(bValue.replace('$', '')) || 0;
+                }
+
+                if (sortDirection[columnIndex]) {
+                    return aValue > bValue ? 1 : -1;
+                } else {
+                    return aValue < bValue ? 1 : -1;
+                }
+            });
+
+            // Reorder rows with animation
+            rows.forEach((row, index) => {
+                row.style.animationDelay = `${index * 0.05}s`;
+                row.classList.add('fade-in');
+                tbody.appendChild(row);
+            });
+
+            // Update serial numbers
+            updateSerialNumbers();
+        }
+
+        function convertTimeToMinutes(timeStr) {
+            const [time, modifier] = timeStr.split(' ');
+            let [hours, minutes] = time.split(':').map(Number);
+
+            if (modifier === 'PM' && hours < 12) hours += 12;
+            if (modifier === 'AM' && hours === 12) hours = 0;
+
+            return hours * 60 + minutes;
+        }
+
+        function updateSerialNumbers() {
+            document.querySelectorAll('#tableBody tr th[scope="row"]').forEach((th, index) => {
+                th.textContent = index + 1;
+            });
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = `
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                min-width: 300px;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+                border: none;
+                border-radius: 10px;
+            `;
+            notification.innerHTML = `
+                <iconify-icon icon="solar:${type === 'success' ? 'check-circle' : 'info-circle'}-bold"
+                             class="me-2"></iconify-icon>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Quick booking animation
+        document.querySelectorAll('.booking-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                if (!confirm('Are you sure you want to book this session?')) {
+                    e.preventDefault();
+                    return;
+                }
+
+                // Add loading state
+                const originalHTML = this.innerHTML;
+                this.innerHTML = `
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    Processing...
+                `;
+                this.disabled = true;
+
+                // Simulate processing
+                setTimeout(() => {
+                    this.innerHTML = originalHTML;
+                    this.disabled = false;
+                }, 2000);
+            });
+        });
+
+        // Initialize tooltips
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // Add hover effects to table rows
+        const tableRows = document.querySelectorAll('#tableBody tr');
+        tableRows.forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateX(5px)';
+                this.style.transition = 'transform 0.3s ease';
+            });
+
+            row.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateX(0)';
+            });
+        });
+
+        // Auto-refresh available sessions every 30 seconds
+        setInterval(() => {
+            const refreshBtn = document.createElement('button');
+            refreshBtn.className = 'btn btn-sm btn-outline-primary';
+            refreshBtn.innerHTML = '<iconify-icon icon="solar:refresh-bold"></iconify-icon>';
+            refreshBtn.style.cssText = 'position: fixed; bottom: 20px; right: 20px; z-index: 1000;';
+            refreshBtn.onclick = () => window.location.reload();
+            document.body.appendChild(refreshBtn);
+
+            setTimeout(() => refreshBtn.remove(), 3000);
+        }, 30000);
+    });
+
+    // Add CSS for spinner
+    const style = document.createElement('style');
+    style.textContent = `
+        .spinner-border {
+            width: 1rem;
+            height: 1rem;
+            border-width: 0.15em;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.5s ease-out;
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+
+{% endblock %}

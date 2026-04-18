@@ -1,0 +1,70 @@
+{% extends 'user/user_base.html' %}
+{% load static %}
+
+
+{% block title %}My Profile - FitGym{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    {% if user_profile.Profile_image %}
+                        <img src="{{ user_profile.Profile_image.url }}" alt="{{ user_profile.Name }}" 
+                             class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 150px; height: 150px;">
+                            <i class="bi bi-person-fill text-white" style="font-size: 80px;"></i>
+                        </div>
+                    {% endif %}
+                    <h3>{{ user_profile.Name }}</h3>
+                    <p class="text-muted">Member since {{ user_profile.joined_at|date:"M Y" }}</p>
+                    
+                    <hr>
+                    
+                    <div class="text-start">
+                        <p><i class="bi bi-envelope"></i> {{ user_profile.Email }}</p>
+                        <p><i class="bi bi-phone"></i> {{ user_profile.Phone_number }}</p>
+                        <p><i class="bi bi-calendar-check"></i> <strong>Total Bookings:</strong> {{ total_bookings }}</p>
+                        <p><i class="bi bi-calendar-event"></i> <strong>Active Bookings:</strong> {{ active_bookings }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Edit Profile</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="name" class="form-control" value="{{ user_profile.Name }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" name="phone" class="form-control" value="{{ user_profile.Phone_number }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Profile Image</label>
+                            <input type="file" name="profile_image" class="form-control" accept="image/*">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Update Profile
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

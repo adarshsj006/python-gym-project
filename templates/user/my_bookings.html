@@ -1,0 +1,577 @@
+{% extends 'user/user_base.html' %}
+{% load static %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #eef2f8 100%);
+            min-height: 100vh;
+        }
+
+        /* ===== ANIMATIONS - purely decorative, NO button/functionality interference ===== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes gentleGlow {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.1);
+            }
+        }
+
+        /* Main container */
+        .bookings-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        /* Header Section */
+        .page-header {
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        .page-header h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e293b, #2d3e5f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header h2 i {
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2rem;
+        }
+
+        .header-subtitle {
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+            padding-left: 0.25rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 1.25rem;
+            padding: 1.2rem 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.08);
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.85);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            display: inline-block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .stat-trend {
+            font-size: 0.75rem;
+            color: #3b82f6;
+            margin-top: 0.5rem;
+        }
+
+        /* Table Container - Glass Morphism */
+        .table-wrapper {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 1.2rem 1rem;
+            border: none;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .table tbody tr:hover {
+            background: rgba(99, 102, 241, 0.04);
+            transform: scale(1.01);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .table tbody td {
+            padding: 1.2rem 1rem;
+            vertical-align: middle;
+            color: #1e293b;
+            font-size: 0.9rem;
+        }
+
+        /* Session Title */
+        .session-title {
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+            font-size: 1rem;
+        }
+
+        .session-type {
+            font-size: 0.75rem;
+            color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        /* Date & Time Styling */
+        .booking-date {
+            font-weight: 600;
+            color: #2d3e5f;
+        }
+
+        .booking-time {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        /* Trainer Info */
+        .trainer-name {
+            font-weight: 500;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .trainer-name i {
+            color: #6366f1;
+            font-size: 0.9rem;
+        }
+
+        /* Price Badge - Enhanced */
+        .price-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .price-free {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .price-paid {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        /* Status Badges - Enhanced */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            text-transform: capitalize;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 1.5rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #94a3b8;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        .empty-state h4 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-browse {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: white;
+            padding: 0.7rem 1.8rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            border: none;
+        }
+
+        .btn-browse:hover {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+            color: white;
+        }
+
+        /* Legacy alert styling enhancement */
+        .alert-info {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 1rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .alert-info a {
+            color: #3b82f6;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .alert-info a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .bookings-container {
+                padding: 1rem;
+            }
+
+            .page-header h2 {
+                font-size: 1.6rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+            }
+
+            .table {
+                min-width: 700px;
+            }
+        }
+
+        /* Background decorative pattern - no interaction */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: -1;
+            background-image: radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.03) 0%, transparent 50%);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+
+    <div class="bookings-container">
+        <!-- Header Section -->
+        <div class="page-header">
+            <h2>
+                <i class="fas fa-calendar-check"></i>
+                My Session Bookings
+            </h2>
+            <div class="header-subtitle">
+                <i class="fas fa-clock"></i> Manage and track your upcoming fitness sessions
+            </div>
+        </div>
+
+        {% if bookings %}
+        <!-- Stats Cards - Quick Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-alt" style="color: #3b82f6;"></i>
+                </div>
+                <div class="stat-label">Total Bookings</div>
+                <div class="stat-value">{{ bookings|length }}</div>
+                <div class="stat-trend">
+                    <i class="fas fa-chart-line"></i> Active sessions
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                </div>
+                <div class="stat-label">Confirmed</div>
+                <div class="stat-value">
+                    {% with confirmed=0 %}
+                    {% for booking in bookings %}
+                    {% if booking.status == 'confirmed' %}
+                        {% with confirmed=confirmed|add:1 %}{% endwith %}
+                    {% endif %}
+                    {% endfor %}
+                    {% endwith %}
+                </div>
+                <div class="stat-trend">
+                    <i class="fas fa-thumbs-up"></i> Ready to go
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-hourglass-half" style="color: #f59e0b;"></i>
+                </div>
+                <div class="stat-label">Pending</div>
+                <div class="stat-value">
+                    {% with pending=0 %}
+                    {% for booking in bookings %}
+                    {% if booking.status == 'pending' %}
+                        {% with pending=pending|add:1 %}{% endwith %}
+                    {% endif %}
+                    {% endfor %}
+                    {% endwith %}
+                </div>
+                <div class="stat-trend">
+                    <i class="fas fa-spinner fa-pulse"></i> Awaiting confirmation
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-rupee-sign" style="color: #6366f1;"></i>
+                </div>
+                <div class="stat-label">Total Spent</div>
+                <div class="stat-value">
+                    ₹{% with total=0 %}
+                    {% for booking in bookings %}
+                        {% with total=total|add:booking.schedule.price %}{% endwith %}
+                    {% endfor %}
+                    {{ total }}
+                    {% endwith %}
+                </div>
+                <div class="stat-trend">
+                    <i class="fas fa-trend-up"></i> Lifetime value
+                </div>
+            </div>
+        </div>
+
+        <!-- Bookings Table - Enhanced Glass Morphism -->
+        <div class="table-wrapper">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-dumbbell me-2"></i> Session</th>
+                            <th><i class="fas fa-calendar-day me-2"></i> Date & Time</th>
+                            <th><i class="fas fa-user-circle me-2"></i> Trainer</th>
+                            <th><i class="fas fa-tag me-2"></i> Amount</th>
+                            <th><i class="fas fa-chart-simple me-2"></i> Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td>
+                                <div class="session-title">{{ booking.schedule.title }}</div>
+                                <span class="session-type">
+                                    <i class="fas fa-tag"></i> {{ booking.schedule.get_session_type_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="booking-date">
+                                    <i class="far fa-calendar-alt me-1"></i>
+                                    {{ booking.schedule.date_of_schedule }}
+                                </div>
+                                <div class="booking-time">
+                                    <i class="far fa-clock me-1"></i>
+                                    {{ booking.schedule.start_time }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="trainer-name">
+                                    <i class="fas fa-chalkboard-user"></i>
+                                    {{ booking.schedule.trainer.Name }}
+                                </div>
+                            </td>
+                            <td>
+                                {% if booking.schedule.price == 0 %}
+                                <span class="price-badge price-free">
+                                    <i class="fas fa-gift"></i> FREE
+                                </span>
+                                {% else %}
+                                <span class="price-badge price-paid">
+                                    <i class="fas fa-rupee-sign"></i> {{ booking.schedule.price }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {% if booking.status == 'confirmed' %}bg-success{% elif booking.status == 'pending' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                    {% if booking.status == 'confirmed' %}<i class="fas fa-check-circle me-1"></i>{% endif %}
+                                    {% if booking.status == 'pending' %}<i class="fas fa-clock me-1"></i>{% endif %}
+                                    {% if booking.status == 'cancelled' %}<i class="fas fa-times-circle me-1"></i>{% endif %}
+                                    {{ booking.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Help Section -->
+        <div class="mt-4 text-end">
+            <small class="text-muted">
+                <i class="fas fa-info-circle"></i> Need help? Contact support for booking modifications
+            </small>
+        </div>
+
+        {% else %}
+        <!-- Empty State - Enhanced Design -->
+        <div class="empty-state">
+            <i class="fas fa-calendar-times"></i>
+            <h4>No Bookings Yet</h4>
+            <p>You haven't booked any sessions. Start your fitness journey today!</p>
+            <a href="{% url 'session_list' %}" class="btn-browse">
+                <i class="fas fa-search"></i> Browse Available Sessions
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- JavaScript for subtle visual enhancements (NON-INTRUSIVE - preserves all functionality) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add staggered fade-in animation to table rows (purely visual, no functional impact)
+            const rows = document.querySelectorAll('.table tbody tr');
+            rows.forEach((row, index) => {
+                row.style.opacity = '0';
+                row.style.transform = 'translateY(10px)';
+                setTimeout(() => {
+                    row.style.transition = 'all 0.3s ease-out';
+                    row.style.opacity = '1';
+                    row.style.transform = 'translateY(0)';
+                }, index * 50);
+            });
+
+            // Add subtle animation to stat cards on load (visual only)
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(15px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.4s ease-out';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 80);
+            });
+
+            // Tooltip initialization if Bootstrap is loaded (doesn't break anything)
+            if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                tooltipTriggerList.map(function (tooltipTriggerEl) {
+                    return new bootstrap.Tooltip(tooltipTriggerEl);
+                });
+            }
+        });
+    </script>
+
+    <!-- Bootstrap JS Bundle (optional - for any interactive components, doesn't break existing functionality) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+{% endblock %}

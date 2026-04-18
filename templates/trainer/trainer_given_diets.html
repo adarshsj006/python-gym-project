@@ -1,0 +1,763 @@
+{% extends 'trainer/trainer_base.html' %}
+
+{% block content %}
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 30px;
+            position: relative;
+        }
+
+        /* Gym-themed background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: repeating-linear-gradient(45deg, rgba(179, 0, 0, 0.02) 0px, rgba(179, 0, 0, 0.02) 2px, transparent 2px, transparent 10px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header Section */
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .header-card {
+            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+            border: 1px solid #b30000;
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(179, 0, 0, 0.2);
+        }
+
+        .header-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #b30000, #ff4d4d);
+        }
+
+        .header-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(179,0,0,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #b30000, #ff4d4d);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 10px 20px rgba(179, 0, 0, 0.3);
+        }
+
+        .header-text h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #b30000, #ff4d4d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .stat-item i {
+            color: #b30000;
+            font-size: 1.2rem;
+        }
+
+        .stat-item span {
+            color: #a0a0a0;
+            font-size: 0.95rem;
+        }
+
+        .stat-item strong {
+            color: white;
+            font-size: 1.2rem;
+            margin-left: 0.3rem;
+        }
+
+        /* Table Container */
+        .table-container {
+            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+            border: 1px solid #b30000;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(179, 0, 0, 0.2);
+            margin: 2rem 0;
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, #b30000, #ff4d4d);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .table-header i {
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .table-header h2 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.5rem;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            padding: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+
+        th {
+            background: rgba(179, 0, 0, 0.2);
+            color: #ff4d4d;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 2px solid #b30000;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #333;
+            color: #fff;
+            vertical-align: top;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(179, 0, 0, 0.1);
+        }
+
+        /* User Info */
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-name i {
+            color: #b30000;
+            width: 16px;
+        }
+
+        .user-email, .user-phone {
+            font-size: 0.85rem;
+            color: #a0a0a0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-email i, .user-phone i {
+            color: #ff8c00;
+            width: 16px;
+            font-size: 0.8rem;
+        }
+
+        /* Goal Badge */
+        .goal-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            background: rgba(255, 140, 0, 0.1);
+            border: 1px solid #ff8c00;
+            border-radius: 50px;
+            color: #ff8c00;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .goal-badge i {
+            font-size: 0.8rem;
+        }
+
+        /* Date Badge */
+        .date-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #333;
+            border-radius: 50px;
+            color: #a0a0a0;
+            font-size: 0.85rem;
+        }
+
+        .date-badge i {
+            color: #b30000;
+        }
+
+        /* Meal Card */
+        .meal-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 0.8rem;
+            max-width: 200px;
+        }
+
+        .meal-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #333;
+        }
+
+        .meal-header i {
+            color: #b30000;
+            font-size: 0.9rem;
+        }
+
+        .meal-header span {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.8rem;
+            color: #ff4d4d;
+            text-transform: uppercase;
+        }
+
+        .meal-content {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .meal-content.empty {
+            color: #666;
+            font-style: italic;
+            text-align: center;
+            padding: 0.5rem;
+        }
+
+        /* Middle Food Indicator */
+        .middle-food {
+            background: rgba(255, 193, 7, 0.1);
+            border-left: 3px solid #ffc107;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            min-width: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #b30000, #ff4d4d);
+            color: white;
+            box-shadow: 0 5px 15px rgba(179, 0, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(179, 0, 0, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff8c00, #ff4d4d);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 140, 0, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 140, 0, 0.5);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+            border: 1px solid #b30000;
+            border-radius: 20px;
+            margin: 2rem 0;
+        }
+
+        .empty-state i {
+            font-size: 5rem;
+            color: #b30000;
+            opacity: 0.3;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h2 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #a0a0a0;
+            margin-bottom: 2rem;
+        }
+
+        /* Back Link */
+        .back-link {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-link a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            background: transparent;
+            border: 2px solid #b30000;
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-family: 'Oswald', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .back-link a:hover {
+            background: rgba(179, 0, 0, 0.1);
+            transform: translateX(-5px);
+            border-color: #ff4d4d;
+        }
+
+        .back-link i {
+            color: #b30000;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-stats {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+
+            .table-wrapper {
+                padding: 1rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* Meal Type Colors */
+        .breakfast .meal-header i { color: #ff8c00; }
+        .lunch .meal-header i { color: #28a745; }
+        .dinner .meal-header i { color: #17a2b8; }
+        .snack .meal-header i { color: #ffc107; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="page-header">
+            <div class="header-card">
+                <div class="header-content">
+                    <div class="header-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div class="header-text">
+                        <h1>My Diet Plans</h1>
+                        <div class="header-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-clipboard-list"></i>
+                                <span>Total Plans: <strong>{{ diets|length }}</strong></span>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>Latest: <strong>
+                                    {% if diets %}
+                                        {{ diets.0.date|date:"M d, Y" }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if diets %}
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="window.print()">
+                    <i class="fas fa-print"></i>
+                    PRINT DIET PLANS
+                </button>
+
+            </div>
+
+            <!-- Diet Plans Table -->
+            <div class="table-container">
+                <div class="table-header">
+                    <i class="fas fa-utensils"></i>
+                    <h2>Nutrition Plans</h2>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>MEMBER</th>
+                                <th>GOAL</th>
+                                <th>DATE</th>
+                                <th>BREAKFAST</th>
+                                <th>MID-MORNING</th>
+                                <th>LUNCH</th>
+                                <th>MID-AFTERNOON</th>
+                                <th>DINNER</th>
+                                <th>EVENING</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in diets %}
+                            <tr>
+                                <!-- Member Info -->
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-name">
+                                            <i class="fas fa-user"></i>
+                                            {{ d.member.Name }}
+                                        </div>
+                                        <div class="user-email">
+                                            <i class="fas fa-envelope"></i>
+                                            {{ d.member.Email }}
+                                        </div>
+                                        <div class="user-phone">
+                                            <i class="fas fa-phone"></i>
+                                            {{ d.member.Phone_number }}
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Goal -->
+                                <td>
+                                    <span class="goal-badge">
+                                        <i class="fas fa-bullseye"></i>
+                                        {{ d.goal|default:"Maintenance"|truncatechars:20 }}
+                                    </span>
+                                </td>
+
+                                <!-- Date -->
+                                <td>
+                                    <span class="date-badge">
+                                        <i class="far fa-calendar-alt"></i>
+                                        {{ d.date|date:"M d, Y" }}
+                                    </span>
+                                </td>
+
+                                <!-- Breakfast -->
+                                <td>
+                                    <div class="meal-card breakfast">
+                                        <div class="meal-header">
+                                            <i class="fas fa-sun"></i>
+                                            <span>Breakfast</span>
+                                        </div>
+                                        <div class="meal-content {% if not d.breakfast %}empty{% endif %}">
+                                            {% if d.breakfast %}
+                                                {{ d.breakfast|truncatechars:30 }}
+                                            {% else %}
+                                                <i class="fas fa-minus"></i> Not specified
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Middle Food 1 (Mid-morning) -->
+                                <td>
+                                    <div class="meal-card snack">
+                                        <div class="meal-header">
+                                            <i class="fas fa-apple-alt"></i>
+                                            <span>Mid-Morning</span>
+                                        </div>
+                                        <div class="meal-content {% if not d.middle_food1 %}empty{% endif %}">
+                                            {% if d.middle_food1 %}
+                                                {{ d.middle_food1|truncatechars:30 }}
+                                            {% else %}
+                                                <i class="fas fa-minus"></i> Not specified
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Lunch -->
+                                <td>
+                                    <div class="meal-card lunch">
+                                        <div class="meal-header">
+                                            <i class="fas fa-cloud-sun"></i>
+                                            <span>Lunch</span>
+                                        </div>
+                                        <div class="meal-content {% if not d.lunch %}empty{% endif %}">
+                                            {% if d.lunch %}
+                                                {{ d.lunch|truncatechars:30 }}
+                                            {% else %}
+                                                <i class="fas fa-minus"></i> Not specified
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Middle Food 2 (Mid-afternoon) -->
+                                <td>
+                                    <div class="meal-card snack">
+                                        <div class="meal-header">
+                                            <i class="fas fa-cookie"></i>
+                                            <span>Mid-Afternoon</span>
+                                        </div>
+                                        <div class="meal-content {% if not d.middle_food2 %}empty{% endif %}">
+                                            {% if d.middle_food2 %}
+                                                {{ d.middle_food2|truncatechars:30 }}
+                                            {% else %}
+                                                <i class="fas fa-minus"></i> Not specified
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Dinner -->
+                                <td>
+                                    <div class="meal-card dinner">
+                                        <div class="meal-header">
+                                            <i class="fas fa-moon"></i>
+                                            <span>Dinner</span>
+                                        </div>
+                                        <div class="meal-content {% if not d.dinner %}empty{% endif %}">
+                                            {% if d.dinner %}
+                                                {{ d.dinner|truncatechars:30 }}
+                                            {% else %}
+                                                <i class="fas fa-minus"></i> Not specified
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Middle Food 3 (Evening) -->
+                                <td>
+                                    <div class="meal-card snack">
+                                        <div class="meal-header">
+                                            <i class="fas fa-mug-hot"></i>
+                                            <span>Evening</span>
+                                        </div>
+                                        <div class="meal-content {% if not d.middle_food3 %}empty{% endif %}">
+                                            {% if d.middle_food3 %}
+                                                {{ d.middle_food3|truncatechars:30 }}
+                                            {% else %}
+                                                <i class="fas fa-minus"></i> Not specified
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <!-- Empty State -->
+
+        {% endif %}
+
+        <!-- Back Link -->
+        <div class="back-link">
+            <a href="{% url 'profile' %}">
+                <i class="fas fa-arrow-left"></i>
+                BACK TO PROFILE
+            </a>
+        </div>
+    </div>
+
+    <!-- Print styles -->
+    <style media="print">
+        body {
+            background: white;
+            color: black;
+            padding: 20px;
+        }
+
+        body::before {
+            display: none;
+        }
+
+        .header-card {
+            border: 1px solid #ccc;
+            box-shadow: none;
+        }
+
+        .header-text h1 {
+            -webkit-text-fill-color: black;
+            background: none;
+            color: black;
+        }
+
+        .btn, .action-buttons, .back-link {
+            display: none !important;
+        }
+
+        .table-container {
+            border: 1px solid #ccc;
+            box-shadow: none;
+        }
+
+        th {
+            background: #f0f0f0;
+            color: black;
+        }
+
+        td {
+            color: black;
+            border-color: #ccc;
+        }
+
+        .meal-card {
+            border: 1px solid #ddd;
+            background: #f9f9f9;
+        }
+
+        .meal-content {
+            color: #333;
+        }
+    </style>
+{% endblock %}

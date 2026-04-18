@@ -1,0 +1,601 @@
+{% extends "trainer/trainer_base.html" %}
+
+{% block content %}
+<div class="monitoring-container">
+    <!-- Header Section -->
+    <div class="monitoring-header">
+        <div class="header-info">
+            <div class="user-badge">
+                <i class="fas fa-user-circle"></i>
+                <h2>{{ client.username }}</h2>
+            </div>
+            <span class="monitoring-label">Workout Monitoring</span>
+        </div>
+
+        {% if user_workout %}
+        <div class="plan-banner">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Active Plan: <strong>{{ user_workout.plan.name }}</strong></span>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if user_workout %}
+
+    <!-- Progress Overview -->
+    <div class="progress-summary">
+        {% with total=days|length completed_days=completed_exercises|length %}
+        <div class="progress-card">
+            <div class="progress-icon">
+                <i class="fas fa-chart-simple"></i>
+            </div>
+            <div class="progress-info">
+                <div class="progress-label">Overall Progress</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: {% widthratio completed_days total 100 %}%"></div>
+                </div>
+                <div class="progress-stats">{{ completed_days }}/{{ total }} days completed</div>
+            </div>
+        </div>
+        {% endwith %}
+    </div>
+
+    <!-- Workout Days -->
+    <div class="days-container">
+        {% for day in days %}
+        <div class="day-card" data-day="{{ day.day_number }}">
+            <div class="day-header">
+                <div class="day-number">
+                    <span class="day-badge">Day {{ day.day_number }}</span>
+                </div>
+                <h3 class="day-title">{{ day.title }}</h3>
+            </div>
+
+            <div class="exercises-section">
+                <div class="table-wrapper">
+                    <table class="workout-table">
+                        <thead>
+                            <tr>
+                                <th class="exercise-col">Exercise</th>
+                                <th class="sets-col">Sets</th>
+                                <th class="reps-col">Reps</th>
+                                <th class="status-col">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ex in day.exercises.all %}
+                            <tr class="exercise-row {% if ex.id in completed_exercises %}completed-exercise{% endif %}">
+                                <td class="exercise-name">
+                                    <i class="fas fa-dumbbell"></i>
+                                    {{ ex.exercise.name }}
+                                </td>
+                                <td class="sets-value">{{ ex.sets }}</td>
+                                <td class="reps-value">{{ ex.reps }}</td>
+                                <td class="status-cell">
+                                    {% if ex.id in completed_exercises %}
+                                        <span class="status-badge status-completed">
+                                            <i class="fas fa-check-circle"></i> Completed
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge status-pending">
+                                            <i class="fas fa-hourglass-half"></i> Pending
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                            <!-- Set Logs Section -->
+                            {% for log in logs %}
+                                {% if log.exercise.id == ex.id %}
+                                    {% for set in log.sets.all %}
+                                    <tr class="set-log-row">
+                                        <td class="set-indent">
+                                            <i class="fas fa-arrow-right"></i>
+                                            Set {{ set.set_number }}
+                                        </td>
+                                        <td class="set-reps">Reps: {{ set.reps_done }}</td>
+                                        <td class="set-weight">Weight: {{ set.weight_used }} kg</td>
+                                        <td class="set-status">
+                                            <span class="log-badge">
+                                                <i class="fas fa-clipboard-list"></i> logged
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endfor %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="fas fa-folder-open"></i>
+        </div>
+        <h3>No Workout Assigned</h3>
+        <p>This client doesn't have an active workout plan yet.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    /* ===== MODERN RESET & BASE ===== */
+    .monitoring-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: #f8fafc;
+        min-height: calc(100vh - 4rem);
+    }
+
+    /* ===== HEADER STYLES ===== */
+    .monitoring-header {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-radius: 24px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .user-badge {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .user-badge i {
+        font-size: 2.5rem;
+        color: #94a3b8;
+    }
+
+    .user-badge h2 {
+        margin: 0;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: white;
+        letter-spacing: -0.02em;
+    }
+
+    .monitoring-label {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 0.5rem 1.2rem;
+        border-radius: 40px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #cbd5e1;
+        backdrop-filter: blur(4px);
+    }
+
+    .plan-banner {
+        background: rgba(59, 130, 246, 0.2);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        border-radius: 16px;
+        padding: 0.75rem 1.2rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #e2e8f0;
+        font-size: 0.9rem;
+    }
+
+    .plan-banner i {
+        color: #60a5fa;
+    }
+
+    .plan-banner strong {
+        color: white;
+        font-weight: 600;
+    }
+
+    /* ===== PROGRESS SUMMARY ===== */
+    .progress-summary {
+        margin-bottom: 2.5rem;
+    }
+
+    .progress-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+    }
+
+    .progress-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .progress-icon i {
+        font-size: 1.8rem;
+        color: white;
+    }
+
+    .progress-info {
+        flex: 1;
+    }
+
+    .progress-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-bar-container {
+        background: #e2e8f0;
+        border-radius: 20px;
+        height: 8px;
+        overflow: hidden;
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-bar {
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+        height: 100%;
+        border-radius: 20px;
+        transition: width 0.3s ease;
+    }
+
+    .progress-stats {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #334155;
+    }
+
+    /* ===== DAY CARDS ===== */
+    .days-container {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .day-card {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        transition: box-shadow 0.2s ease;
+    }
+
+    .day-card:hover {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .day-header {
+        background: #f1f5f9;
+        padding: 1rem 1.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .day-number {
+        display: flex;
+        align-items: center;
+    }
+
+    .day-badge {
+        background: #3b82f6;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .day-title {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    /* ===== TABLE STYLES ===== */
+    .exercises-section {
+        padding: 0;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .workout-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .workout-table th {
+        background: #f8fafc;
+        padding: 1rem 1.2rem;
+        text-align: left;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #475569;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .workout-table td {
+        padding: 1rem 1.2rem;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+
+    .exercise-col {
+        width: 35%;
+    }
+
+    .sets-col, .reps-col, .status-col {
+        width: 15%;
+    }
+
+    .exercise-name {
+        font-weight: 500;
+        color: #1e293b;
+    }
+
+    .exercise-name i {
+        margin-right: 0.75rem;
+        color: #3b82f6;
+    }
+
+    .sets-value, .reps-value {
+        font-weight: 500;
+        color: #334155;
+    }
+
+    .completed-exercise {
+        background: #f0fdf4;
+    }
+
+    /* ===== STATUS BADGES ===== */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.85rem;
+        border-radius: 40px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .status-completed {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-pending {
+        background: #fef9c3;
+        color: #854d0e;
+    }
+
+    /* ===== SET LOG ROWS ===== */
+    .set-log-row {
+        background: #fefce8;
+        border-left: 3px solid #eab308;
+    }
+
+    .set-log-row td {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.85rem;
+        color: #713f12;
+        background: #fefce8;
+    }
+
+    .set-indent {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+    }
+
+    .set-indent i {
+        color: #eab308;
+        font-size: 0.7rem;
+    }
+
+    .set-reps, .set-weight {
+        color: #92400e;
+    }
+
+    .log-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: #fde68a;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        color: #92400e;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 24px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .empty-icon {
+        width: 80px;
+        height: 80px;
+        background: #f1f5f9;
+        border-radius: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+    }
+
+    .empty-icon i {
+        font-size: 2.5rem;
+        color: #94a3b8;
+    }
+
+    .empty-state h3 {
+        margin: 0 0 0.5rem;
+        font-size: 1.3rem;
+        color: #334155;
+    }
+
+    .empty-state p {
+        margin: 0;
+        color: #64748b;
+    }
+
+    /* ===== RESPONSIVE DESIGN ===== */
+    @media (max-width: 768px) {
+        .monitoring-container {
+            padding: 0 1rem;
+            margin: 1rem auto;
+        }
+
+        .monitoring-header {
+            padding: 1.5rem;
+        }
+
+        .user-badge h2 {
+            font-size: 1.3rem;
+        }
+
+        .user-badge i {
+            font-size: 2rem;
+        }
+
+        .progress-card {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .day-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .workout-table th,
+        .workout-table td {
+            padding: 0.75rem;
+        }
+
+        .exercise-col, .sets-col, .reps-col, .status-col {
+            width: auto;
+        }
+
+        .status-badge {
+            white-space: nowrap;
+        }
+    }
+
+    /* ===== DARK MODE SUPPORT ===== */
+    @media (prefers-color-scheme: dark) {
+        .monitoring-container {
+            background: #0f172a;
+        }
+
+        .progress-card {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        .progress-label {
+            color: #94a3b8;
+        }
+
+        .progress-stats {
+            color: #cbd5e1;
+        }
+
+        .progress-bar-container {
+            background: #334155;
+        }
+
+        .day-card {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        .day-header {
+            background: #0f172a;
+            border-bottom-color: #334155;
+        }
+
+        .day-title {
+            color: #f1f5f9;
+        }
+
+        .workout-table th {
+            background: #0f172a;
+            color: #94a3b8;
+            border-bottom-color: #334155;
+        }
+
+        .workout-table td {
+            border-bottom-color: #334155;
+        }
+
+        .exercise-name {
+            color: #e2e8f0;
+        }
+
+        .sets-value, .reps-value {
+            color: #cbd5e1;
+        }
+
+        .completed-exercise {
+            background: #1a2e1f;
+        }
+
+        .empty-state {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        .empty-icon {
+            background: #0f172a;
+        }
+
+        .empty-state h3 {
+            color: #e2e8f0;
+        }
+
+        .empty-state p {
+            color: #94a3b8;
+        }
+    }
+</style>
+
+<!-- Font Awesome 6 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+{% endblock %}

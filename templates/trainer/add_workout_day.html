@@ -1,0 +1,850 @@
+{% extends 'trainer/trainer_base.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #ff6b6b;
+        --primary-dark: #fa5252;
+        --secondary: #4ecdc4;
+        --dark: #1a1a2e;
+        --darker: #16213e;
+        --light: #ffffff;
+        --gray: #a0a0a0;
+        --border: #0f3460;
+        --success: #51cf66;
+        --warning: #ffd43b;
+        --danger: #ff6b6b;
+        --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--dark);
+        color: var(--light);
+        line-height: 1.6;
+    }
+
+    /* Main Container */
+    .create-day-container {
+        max-width: 700px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+    }
+
+    /* Header Section */
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--gray);
+        text-decoration: none;
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+    }
+
+    .back-link:hover {
+        color: var(--primary);
+        transform: translateX(-5px);
+        border-color: var(--primary);
+        background: rgba(255, 107, 107, 0.05);
+    }
+
+    .header-card {
+        background: var(--darker);
+        border-radius: 20px;
+        padding: 2rem;
+        border: 1px solid var(--border);
+        box-shadow: var(--card-shadow);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .header-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient);
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--gradient);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: white;
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+    }
+
+    .header-text h1 {
+        font-size: 2rem;
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.3rem;
+    }
+
+    .plan-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(78, 205, 196, 0.1);
+        border: 1px solid var(--secondary);
+        color: var(--secondary);
+        padding: 0.3rem 1rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+    }
+
+    /* Form Card */
+    .form-card {
+        background: var(--darker);
+        border-radius: 20px;
+        padding: 2rem;
+        border: 1px solid var(--border);
+        box-shadow: var(--card-shadow);
+        margin: 2rem 0;
+    }
+
+    /* Form Groups */
+    .form-group {
+        margin-bottom: 1.8rem;
+    }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.6rem;
+        color: var(--gray);
+        font-weight: 500;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-label i {
+        color: var(--primary);
+        width: 20px;
+    }
+
+    .required-star {
+        color: var(--primary);
+        margin-left: 4px;
+    }
+
+    /* Readonly Field */
+    .readonly-wrapper {
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.03);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 0.5rem 1rem;
+        position: relative;
+    }
+
+    .readonly-icon {
+        background: var(--gradient);
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1.2rem;
+        margin-right: 1rem;
+    }
+
+    .readonly-wrapper input {
+        background: transparent;
+        border: none;
+        color: var(--light);
+        font-size: 1.1rem;
+        font-weight: 500;
+        width: 100%;
+        cursor: not-allowed;
+    }
+
+    .readonly-wrapper input:focus {
+        outline: none;
+    }
+
+    .readonly-badge {
+        position: absolute;
+        right: 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 0.2rem 0.8rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        color: var(--gray);
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    /* Input Fields */
+    .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 1rem;
+        color: var(--gray);
+        transition: all 0.3s ease;
+        z-index: 1;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 1rem 1rem 1rem 2.8rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        color: var(--light);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: rgba(255, 107, 107, 0.05);
+        box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.1);
+        padding-left: 3rem;
+    }
+
+    .form-input:focus + .input-icon {
+        color: var(--primary);
+        transform: scale(1.1);
+    }
+
+    .form-input:hover:not(:focus) {
+        border-color: var(--secondary);
+    }
+
+    textarea.form-input {
+        min-height: 120px;
+        resize: vertical;
+        padding-top: 1rem;
+    }
+
+    /* Quick Select Pills */
+    .quick-select {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.8rem;
+    }
+
+    .quick-pill {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        color: var(--gray);
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .quick-pill i {
+        color: var(--secondary);
+        font-size: 0.75rem;
+    }
+
+    .quick-pill:hover {
+        background: var(--gradient);
+        border-color: transparent;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .quick-pill:hover i {
+        color: white;
+    }
+
+    /* Character Counter */
+    .char-counter {
+        text-align: right;
+        font-size: 0.8rem;
+        color: var(--gray);
+        margin-top: 0.3rem;
+    }
+
+    .char-counter.warning {
+        color: var(--warning);
+    }
+
+    /* Preview Card */
+    .preview-card {
+        background: linear-gradient(145deg, rgba(255,107,107,0.05), rgba(78,205,196,0.05));
+        border-radius: 15px;
+        padding: 1.2rem;
+        margin: 1.5rem 0;
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .preview-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .preview-day {
+        background: var(--gradient);
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+        color: white;
+    }
+
+    .preview-details h4 {
+        color: var(--gray);
+        font-size: 0.8rem;
+        margin-bottom: 0.2rem;
+    }
+
+    .preview-details p {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--light);
+    }
+
+    .preview-badge {
+        background: rgba(78, 205, 196, 0.15);
+        border: 1px dashed var(--secondary);
+        color: var(--secondary);
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Buttons */
+    .button-container {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        text-decoration: none;
+        flex: 1;
+        min-width: 200px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-primary {
+        background: var(--gradient);
+        color: white;
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+    }
+
+    .btn-primary:active {
+        transform: translateY(0);
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: var(--light);
+        border: 2px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+        border-color: var(--primary);
+        background: rgba(255, 107, 107, 0.05);
+        transform: translateX(-3px);
+    }
+
+    /* Loading State */
+    .btn.loading {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+
+    .btn.loading span {
+        visibility: hidden;
+    }
+
+    .btn.loading::after {
+        content: '';
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border: 2px solid transparent;
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Success Toast */
+    .toast {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        background: var(--success);
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        transform: translateX(400px);
+        transition: transform 0.3s ease;
+        z-index: 1000;
+    }
+
+    .toast.show {
+        transform: translateX(0);
+    }
+
+    /* Error Message */
+    .error-message {
+        background: rgba(255, 107, 107, 0.1);
+        border-left: 4px solid var(--danger);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        color: var(--danger);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .create-day-container {
+            padding: 0 1rem;
+        }
+
+        .header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .button-container {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+
+        .preview-card {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .preview-info {
+            flex-direction: column;
+        }
+
+        .toast {
+            left: 1rem;
+            right: 1rem;
+            bottom: 1rem;
+            border-radius: 12px;
+        }
+    }
+</style>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<div class="create-day-container">
+    <!-- Header -->
+    <div class="page-header">
+        <a href="{% url 'plan_detail' plan.id %}" class="back-link">
+            <i class="fas fa-arrow-left"></i>
+            Back to Plan
+        </a>
+
+        <div class="header-card">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-calendar-plus"></i>
+                </div>
+                <div class="header-text">
+                    <h1>Create Workout Day</h1>
+                    <span class="plan-badge">
+                        <i class="fas fa-dumbbell"></i>
+                        {{ plan.name }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Form Card -->
+    <div class="form-card">
+        <!-- Error Display (if any) -->
+        {% if error_message %}
+        <div class="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            {{ error_message }}
+        </div>
+        {% endif %}
+
+        <form method="POST" id="createDayForm">
+            {% csrf_token %}
+
+            <!-- Day Number (Readonly) -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-hashtag"></i>
+                    Day Number
+                </label>
+                <div class="readonly-wrapper">
+                    <div class="readonly-icon">
+                        {{ next_day_number }}
+                    </div>
+                    <input type="number"
+                           name="day_number"
+                           value="{{ next_day_number }}"
+                           readonly
+                           id="dayNumber">
+                    <span class="readonly-badge">
+                        <i class="fas fa-lock"></i> Auto
+                    </span>
+                </div>
+            </div>
+
+            <!-- Title Field -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-heading"></i>
+                    Title <span class="required-star">*</span>
+                </label>
+                <div class="input-wrapper">
+                    <i class="fas fa-pen input-icon"></i>
+                    <input type="text"
+                           name="title"
+                           class="form-input"
+                           placeholder="e.g., Chest & Triceps, Upper Body, Leg Day..."
+                           id="titleInput"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <!-- Quick Title Suggestions -->
+                <div class="quick-select">
+                    <span class="quick-pill" data-title="Push Day">
+                        <i class="fas fa-arrow-up"></i> Push Day
+                    </span>
+                    <span class="quick-pill" data-title="Pull Day">
+                        <i class="fas fa-arrow-down"></i> Pull Day
+                    </span>
+                    <span class="quick-pill" data-title="Leg Day">
+                        <i class="fas fa-shoe-prints"></i> Leg Day
+                    </span>
+                    <span class="quick-pill" data-title="Upper Body">
+                        <i class="fas fa-hand-peace"></i> Upper Body
+                    </span>
+                    <span class="quick-pill" data-title="Lower Body">
+                        <i class="fas fa-heart"></i> Lower Body
+                    </span>
+                    <span class="quick-pill" data-title="Cardio">
+                        <i class="fas fa-heartbeat"></i> Cardio
+                    </span>
+                </div>
+
+                <!-- Character Counter -->
+                <div class="char-counter" id="titleCounter">0/100</div>
+            </div>
+
+            <!-- Description Field -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-align-left"></i>
+                    Description
+                </label>
+                <div class="input-wrapper">
+                    <i class="fas fa-quote-right input-icon" style="top: 1rem;"></i>
+                    <textarea name="description"
+                              class="form-input"
+                              placeholder="Describe the focus of this workout day... (optional)"
+                              id="descriptionInput"
+                              maxlength="300">{{ description }}</textarea>
+                </div>
+                <div class="char-counter" id="descriptionCounter">0/300</div>
+            </div>
+
+            <!-- Live Preview -->
+            <div class="preview-card">
+                <div class="preview-info">
+                    <div class="preview-day" id="previewDay">{{ next_day_number }}</div>
+                    <div class="preview-details">
+                        <h4>Day Preview</h4>
+                        <p id="previewTitle">Workout Day Title</p>
+                    </div>
+                </div>
+                <div class="preview-badge" id="previewStatus">
+                    <i class="fas fa-check-circle"></i> Ready to create
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="button-container">
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Create Workout Day</span>
+                </button>
+                <a href="{% url 'plan_detail' plan.id %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Quick Tips -->
+    <div style="background: rgba(255,107,107,0.03); border-radius: 12px; padding: 1rem; border-left: 4px solid var(--primary);">
+        <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--gray);">
+            <i class="fas fa-lightbulb" style="color: var(--warning);"></i>
+            <span style="font-size: 0.9rem;">Pro Tip: Organize your week with Push/Pull/Legs split for optimal recovery</span>
+        </div>
+    </div>
+</div>
+
+<!-- Success Toast -->
+<div class="toast" id="successToast">
+    <i class="fas fa-check-circle"></i>
+    <span>Workout day created successfully!</span>
+</div>
+
+<script>
+    (function() {
+        // Get DOM elements
+        const form = document.getElementById('createDayForm');
+        const titleInput = document.getElementById('titleInput');
+        const descriptionInput = document.getElementById('descriptionInput');
+        const titleCounter = document.getElementById('titleCounter');
+        const descriptionCounter = document.getElementById('descriptionCounter');
+        const previewDay = document.getElementById('previewDay');
+        const previewTitle = document.getElementById('previewTitle');
+        const previewStatus = document.getElementById('previewStatus');
+        const submitBtn = document.getElementById('submitBtn');
+        const successToast = document.getElementById('successToast');
+
+        // Character counters
+        if (titleInput) {
+            titleInput.addEventListener('input', function() {
+                const count = this.value.length;
+                titleCounter.textContent = `${count}/100`;
+                
+                if (count > 90) {
+                    titleCounter.classList.add('warning');
+                } else {
+                    titleCounter.classList.remove('warning');
+                }
+                
+                updatePreview();
+            });
+        }
+
+        if (descriptionInput) {
+            descriptionInput.addEventListener('input', function() {
+                const count = this.value.length;
+                descriptionCounter.textContent = `${count}/300`;
+                
+                if (count > 270) {
+                    descriptionCounter.classList.add('warning');
+                } else {
+                    descriptionCounter.classList.remove('warning');
+                }
+            });
+        }
+
+        // Update preview
+        function updatePreview() {
+            if (titleInput && previewTitle) {
+                const title = titleInput.value.trim();
+                previewTitle.textContent = title || 'Workout Day Title';
+                
+                if (title) {
+                    previewStatus.innerHTML = '<i class="fas fa-check-circle"></i> Ready to create';
+                    previewStatus.style.background = 'rgba(78, 205, 196, 0.15)';
+                    previewStatus.style.color = 'var(--secondary)';
+                    previewStatus.style.borderColor = 'var(--secondary)';
+                } else {
+                    previewStatus.innerHTML = '<i class="fas fa-info-circle"></i> Enter a title';
+                    previewStatus.style.background = 'rgba(255, 107, 107, 0.15)';
+                    previewStatus.style.color = 'var(--danger)';
+                    previewStatus.style.borderColor = 'var(--danger)';
+                }
+            }
+        }
+
+        // Quick select pills
+        document.querySelectorAll('.quick-pill').forEach(pill => {
+            pill.addEventListener('click', function() {
+                const title = this.getAttribute('data-title');
+                if (titleInput) {
+                    titleInput.value = title;
+                    titleInput.dispatchEvent(new Event('input'));
+                    
+                    // Animation
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                }
+            });
+        });
+
+        // Form submission
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                // Validate title
+                if (!titleInput.value.trim()) {
+                    e.preventDefault();
+                    titleInput.style.borderColor = 'var(--danger)';
+                    titleInput.focus();
+                    
+                    setTimeout(() => {
+                        titleInput.style.borderColor = '';
+                    }, 2000);
+                    
+                    return;
+                }
+
+                // Show loading state
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+                
+                // Form will submit normally to Django
+                console.log('Form submitting...');
+            });
+        }
+
+        // Check for Django messages and show toast
+        {% if messages %}
+            {% for message in messages %}
+                {% if message.tags == 'success' %}
+                    setTimeout(() => {
+                        if (successToast) {
+                            successToast.classList.add('show');
+                            setTimeout(() => {
+                                successToast.classList.remove('show');
+                            }, 3000);
+                        }
+                    }, 500);
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        // Keyboard shortcut: Ctrl+Enter to submit
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                if (form) {
+                    form.dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+
+        // Initialize preview
+        updatePreview();
+
+        // Auto-focus title input
+        if (titleInput) {
+            titleInput.focus();
+        }
+
+        // Prevent double submission
+        let submitted = false;
+        form.addEventListener('submit', function() {
+            if (submitted) {
+                return false;
+            }
+            submitted = true;
+            return true;
+        });
+
+        // Input validation
+        const dayNumberInput = document.querySelector('input[name="day_number"]');
+        if (dayNumberInput) {
+            dayNumberInput.addEventListener('keydown', function(e) {
+                // Prevent negative numbers
+                if (e.key === '-' || e.key === 'e') {
+                    e.preventDefault();
+                }
+            });
+        }
+    })();
+</script>
+
+{% endblock %}

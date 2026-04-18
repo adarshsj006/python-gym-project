@@ -1,0 +1,342 @@
+<!-- templates/payments/demo_online_payment.html -->
+{% extends 'user/user_base.html' %}
+{% load static %}
+
+{% block title %}Demo Online Payment{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #4361ee;
+        --primary-dark: #3f37c9;
+        --primary-light: #4895ef;
+        --secondary: #4cc9f0;
+        --success: #4cc9f0;
+        --info: #4895ef;
+        --warning: #f8961e;
+        --dark: #2b2d42;
+        --gray: #6c757d;
+        --border: #e9ecef;
+        --bg-light: #f8f9fa;
+        --gradient-primary: linear-gradient(135deg, #4361ee, #4895ef);
+        --card-shadow: 0 10px 30px rgba(67, 97, 238, 0.1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Roboto', sans-serif;
+        background: #f8fafc;
+        color: var(--dark);
+        min-height: 100vh;
+    }
+
+    .payment-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+    }
+
+    /* Main Card */
+    .main-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+    }
+
+    /* Card Header */
+    .card-header {
+        background: var(--gradient-primary);
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .card-header h4 {
+        font-family: 'Oswald', sans-serif;
+        font-size: 2rem;
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .card-header small {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.9rem;
+    }
+
+    /* Card Body */
+    .card-body {
+        padding: 2rem;
+    }
+
+    /* Item Details */
+    .item-details {
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .item-details h5 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 0.3rem;
+    }
+
+    .item-details p {
+        color: var(--gray);
+        margin: 0;
+    }
+
+    /* Amount Display */
+    .amount-display {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .amount-display h2 {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    /* Alert */
+    .alert-info {
+        background: #e7f3ff;
+        border: 1px solid var(--primary-light);
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        color: var(--primary-dark);
+    }
+
+    .alert-info strong {
+        display: block;
+        margin-bottom: 0.3rem;
+    }
+
+    .alert-warning {
+        background: #fff3cd;
+        border: 1px solid #ffeeba;
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        color: #856404;
+    }
+
+    .alert-warning strong {
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    .alert-warning ol {
+        margin-bottom: 0;
+        padding-left: 1.2rem;
+    }
+
+    .alert-warning li {
+        margin-bottom: 0.2rem;
+    }
+
+    /* Form Elements */
+    .input-group {
+        display: flex;
+        margin-bottom: 1.5rem;
+    }
+
+    .input-group-text {
+        background: var(--bg-light);
+        border: 1px solid var(--border);
+        border-right: none;
+        padding: 0.8rem 1rem;
+        border-radius: 8px 0 0 8px;
+        color: var(--gray);
+        font-weight: 500;
+    }
+
+    .form-control {
+        flex: 1;
+        padding: 0.8rem;
+        border: 1px solid var(--border);
+        border-left: none;
+        border-radius: 0 8px 8px 0;
+        background: white;
+        color: var(--dark);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+
+    /* QR Code */
+    .qr-box {
+        text-align: center;
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background: var(--bg-light);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+    }
+
+    .qr-box div {
+        font-size: 5rem;
+    }
+
+    .qr-box p {
+        color: var(--gray);
+        margin: 0.5rem 0 0;
+        font-size: 0.9rem;
+    }
+
+    /* Button */
+    .btn-success {
+        display: block;
+        width: 100%;
+        padding: 1rem;
+        background: var(--gradient-primary);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+
+    /* Card Footer */
+    .card-footer {
+        padding: 1.5rem;
+        background: var(--bg-light);
+        border-top: 1px solid var(--border);
+        text-align: center;
+    }
+
+    .btn-link {
+        color: var(--gray);
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-link:hover {
+        color: var(--primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .payment-container {
+            padding: 0 1rem;
+        }
+
+        .card-header h4 {
+            font-size: 1.5rem;
+        }
+
+        .amount-display h2 {
+            font-size: 2.5rem;
+        }
+    }
+</style>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<div class="payment-container">
+    <!-- Main Card -->
+    <div class="main-card">
+        <div class="card-header bg-primary text-white text-center">
+            <h4 class="mb-0">📱 Demo UPI Payment</h4>
+            <small>Simulation Mode - No Real Money</small>
+        </div>
+
+        <div class="card-body text-center">
+            <!-- Item Details -->
+            <div class="mb-4">
+                {% if payment_type == 'membership' %}
+                    <h5>{{ item.name }}</h5>
+                    <p class="text-muted">{{ item.duration_days }} days membership</p>
+                {% else %}
+                    <h5>{{ item.title }}</h5>
+                    <p class="text-muted">{{ item.date_of_schedule }} at {{ item.start_time }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Amount Display -->
+            <div class="mb-4">
+                <h2 class="display-4 text-primary">₹{{ item.price }}</h2>
+            </div>
+
+            <!-- Demo Info -->
+            <div class="alert alert-info">
+                <strong>ℹ️ Demo Mode</strong><br>
+                This is a simulated payment. No real transaction will occur.
+            </div>
+
+            <!-- Payment Form -->
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- Demo UPI ID Display -->
+                <div class="mb-4">
+                    <div class="input-group">
+                        <span class="input-group-text">UPI ID</span>
+                        <input type="text" class="form-control" value="demo@upi" readonly>
+                    </div>
+                </div>
+
+                <!-- Simulated QR Code -->
+                <div class="mb-4">
+                    <div class="border rounded p-4 bg-light">
+                        <div style="font-size: 6rem;">📲</div>
+                        <p class="text-muted mt-2 mb-0">Demo QR Code</p>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div class="alert alert-warning text-start">
+                    <strong>📱 Demo Payment Steps:</strong>
+                    <ol class="mb-0 mt-2">
+                        <li>Click "Complete Payment" button below</li>
+                        <li>Payment will be simulated instantly</li>
+                        {% if payment_type == 'membership' %}
+                        <li>Your membership will be activated immediately</li>
+                        {% else %}
+                        <li>Your session booking will be confirmed</li>
+                        {% endif %}
+                        <li>You'll receive a fake transaction ID</li>
+                    </ol>
+                </div>
+
+                <!-- Submit Button - Original functionality preserved -->
+                <button type="submit" class="btn btn-success btn-lg w-100">
+                    ✅ Complete Payment (Demo)
+                </button>
+            </form>
+        </div>
+
+        <div class="card-footer bg-white text-center">
+            {% if payment_type == 'membership' %}
+            <a href="{% url 'choose_payment_membership' item.id %}" class="btn-link">
+                ← Back to Payment Methods
+            </a>
+            {% else %}
+            <a href="{% url 'choose_payment_session' item.id %}" class="btn-link">
+                ← Back to Payment Methods
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

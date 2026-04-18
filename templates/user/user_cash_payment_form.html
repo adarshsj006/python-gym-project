@@ -1,0 +1,213 @@
+{% extends 'user/user_base.html' %}
+{% load static %}
+
+{% block title %}Cash Payment{% endblock %}
+
+{% block content %}
+
+<style>
+/* ===== CONTAINER ===== */
+.payment-container {
+    max-width: 800px;
+    margin: auto;
+}
+
+/* ===== CARD ===== */
+.payment-card {
+    background: rgba(255,255,255,0.95);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+/* HEADER */
+.payment-header {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    padding: 20px;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+/* SUMMARY */
+.payment-summary {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+/* AMOUNT */
+.amount-box {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #28a745;
+}
+
+/* ===== CARD RADIO SELECT ===== */
+.select-card {
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    padding: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.select-card:hover {
+    border-color: #28a745;
+    transform: translateY(-3px);
+}
+
+.select-card.active {
+    border-color: #28a745;
+    background: rgba(40,167,69,0.1);
+}
+
+/* BUTTON */
+.submit-btn {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    border: none;
+    padding: 14px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.submit-btn:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+/* TRAINER SELECT */
+#trainerSelectDiv {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {opacity:0; transform:translateY(10px);}
+    to {opacity:1; transform:translateY(0);}
+}
+</style>
+
+<div class="payment-container mt-5">
+
+    <div class="payment-card">
+
+        <!-- HEADER -->
+        <div class="payment-header">
+            💵 Cash Payment
+        </div>
+
+        <div class="p-4">
+
+            <!-- SUMMARY -->
+            <div class="payment-summary">
+
+                {% if payment_type == 'membership' %}
+                    <p><strong>Plan:</strong> {{ item.name }}</p>
+                    <p><strong>Duration:</strong> {{ item.duration_days }} days</p>
+                {% else %}
+                    <p><strong>Session:</strong> {{ item.title }}</p>
+                    <p><strong>Trainer:</strong> {{ item.trainer.Name }}</p>
+                    <p><strong>Date:</strong> {{ item.date_of_schedule }}</p>
+                {% endif %}
+
+                <div class="amount-box mt-2">
+                    ₹{{ item.price }}
+                </div>
+            </div>
+
+            <!-- FORM -->
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- SELECT RECIPIENT -->
+                <label class="mb-3"><strong>Select Payment Receiver</strong></label>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="select-card" onclick="selectOption('trainer')">
+                            <input type="radio" name="recipient" value="trainer" hidden>
+                            <h5>🏋️ Trainer</h5>
+                            <small>Give cash to trainer</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="select-card" onclick="selectOption('admin')">
+                            <input type="radio" name="recipient" value="admin" hidden>
+                            <h5>👨‍💼 Admin</h5>
+                            <small>Pay at gym counter</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TRAINER SELECT -->
+                <div id="trainerSelectDiv" style="display:none;">
+                    <label>Select Trainer</label>
+                    <select class="form-control" name="trainer_id" id="trainerId">
+                        <option value="">-- Choose Trainer --</option>
+                        {% for trainer in trainers %}
+                        <option value="{{ trainer.id }}">{{ trainer.Name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- NOTES -->
+                <div class="mt-3">
+                    <label>Notes</label>
+                    <textarea class="form-control" name="notes" rows="3"></textarea>
+                </div>
+
+                <!-- INFO -->
+                <div class="alert alert-warning mt-4">
+                    ⚠️ Payment will be confirmed only after verification.
+                </div>
+
+                <!-- SUBMIT -->
+                <button class="submit-btn w-100 mt-3">
+                    Submit Request 🚀
+                </button>
+
+            </form>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="p-3 text-center">
+            {% if payment_type == 'membership' %}
+            <a href="{% url 'choose_payment_membership' item.id %}">← Back</a>
+            {% else %}
+            <a href="{% url 'choose_payment_session' item.id %}">← Back</a>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<script>
+function selectOption(type) {
+    let cards = document.querySelectorAll('.select-card');
+    cards.forEach(c => c.classList.remove('active'));
+
+    let selected = event.currentTarget;
+    selected.classList.add('active');
+
+    let input = selected.querySelector('input');
+    input.checked = true;
+
+    let trainerDiv = document.getElementById('trainerSelectDiv');
+    let trainerId = document.getElementById('trainerId');
+
+    if(type === 'trainer'){
+        trainerDiv.style.display = 'block';
+        trainerId.required = true;
+    } else {
+        trainerDiv.style.display = 'none';
+        trainerId.required = false;
+        trainerId.value = '';
+    }
+}
+</script>
+
+{% endblock %}
