@@ -216,7 +216,10 @@ def admin_all_memberships(request):
 
 
 
-
+def delete_membership_plan(request, pk):
+    plan.delete()
+    messages.success(request, "Membership plan deleted successfully.")
+    return redirect('admin_membership_list')
 
 
 # ==========================================

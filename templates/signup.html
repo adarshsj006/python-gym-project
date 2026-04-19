@@ -1,15 +1,94 @@
 {% extends 'login.html' %}
 {% block content %}
 
-<!-- Bootstrap Buttons -->
-<a href="{% url 'trainer_register' %}" class="btn btn-primary me-2">
-    Trainer Register
-</a>
+<div class="gym-registration-container" style="min-height: 80vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0a0c0f 0%, #1a1e24 100%); padding: 2rem;">
+    <div class="gym-card" style="background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px); border-radius: 30px; border: 1px solid rgba(255, 80, 40, 0.3); padding: 2.5rem; max-width: 500px; width: 100%; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
 
-<a href="{% url 'user_register' %}" class="btn btn-success">
-    User Register
-</a>
+        <!-- Gym Logo/Branding -->
+        <div style="margin-bottom: 1.5rem;">
+            <i class="fas fa-dumbbell" style="font-size: 4rem; color: #ff5722; filter: drop-shadow(0 0 10px rgba(255,87,34,0.5));"></i>
+        </div>
 
+        <h1 style="font-family: 'Bebas Neue', cursive; font-size: 3rem; background: linear-gradient(135deg, #fff, #ff5722); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem;">
+            STRONG MAN
+        </h1>
 
+        <p style="color: #ff5722; font-weight: 600; letter-spacing: 2px; margin-bottom: 1.5rem;">
+            WHERE CHAMPIONS ARE MADE
+        </p>
+
+        <div style="height: 2px; background: linear-gradient(90deg, transparent, #ff5722, transparent); margin: 1.5rem 0;"></div>
+
+        <!-- Motivational Quote -->
+        <div style="background: rgba(255,87,34,0.1); padding: 1rem; border-radius: 50px; margin-bottom: 2rem; border-left: 3px solid #ff5722;">
+            <p style="color: #fff; margin: 0; font-size: 0.9rem;">
+                <i class="fas fa-fire" style="color: #ff5722; margin-right: 8px;"></i>
+                UNLOCK YOUR POTENTIAL · JOIN THE ELITE
+                <i class="fas fa-bolt" style="color: #ff5722; margin-left: 8px;"></i>
+            </p>
+        </div>
+
+        <!-- Registration Buttons with proper URL handling -->
+        <div style="display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;">
+            {% url 'trainer_register' as trainer_register_url %}
+            {% if trainer_register_url %}
+            <a href="{{ trainer_register_url }}" class="btn-gym-trainer" style="display: inline-flex; align-items: center; gap: 10px; padding: 12px 28px; background: linear-gradient(135deg, #2c2c3a, #1a1a24); border: 2px solid #ff5722; color: white; text-decoration: none; border-radius: 50px; font-weight: 700; transition: all 0.3s ease;">
+                <i class="fas fa-chalkboard-user"></i>
+                TRAINER REGISTRATION
+            </a>
+            {% else %}
+            <button class="btn-gym-trainer" style="display: inline-flex; align-items: center; gap: 10px; padding: 12px 28px; background: linear-gradient(135deg, #2c2c3a, #1a1a24); border: 2px solid #ff5722; color: white; border-radius: 50px; font-weight: 700; cursor: pointer;" onclick="alert('Please configure trainer_register URL in urls.py')">
+                <i class="fas fa-chalkboard-user"></i>
+                TRAINER REGISTRATION
+            </button>
+            {% endif %}
+
+            {% url 'user_register' as user_register_url %}
+            {% if user_register_url %}
+            <a href="{{ user_register_url }}" class="btn-gym-user" style="display: inline-flex; align-items: center; gap: 10px; padding: 12px 32px; background: linear-gradient(135deg, #ff5722, #e64a19); color: white; text-decoration: none; border-radius: 50px; font-weight: 700; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(255,87,34,0.3);">
+                <i class="fas fa-user-plus"></i>
+                MEMBER REGISTRATION
+            </a>
+            {% else %}
+            <button class="btn-gym-user" style="display: inline-flex; align-items: center; gap: 10px; padding: 12px 32px; background: linear-gradient(135deg, #ff5722, #e64a19); color: white; border: none; border-radius: 50px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(255,87,34,0.3);" onclick="alert('Please configure user_register URL in urls.py')">
+                <i class="fas fa-user-plus"></i>
+                MEMBER REGISTRATION
+            </button>
+            {% endif %}
+        </div>
+
+        <!-- Gym Features -->
+        <div style="display: flex; justify-content: center; gap: 1.5rem; margin-top: 2.5rem; flex-wrap: wrap;">
+            <span style="color: #aaa; font-size: 0.8rem;"><i class="fas fa-check-circle" style="color: #ff5722;"></i> Premium Equipment</span>
+            <span style="color: #aaa; font-size: 0.8rem;"><i class="fas fa-check-circle" style="color: #ff5722;"></i> Expert Trainers</span>
+            <span style="color: #aaa; font-size: 0.8rem;"><i class="fas fa-check-circle" style="color: #ff5722;"></i> 24/7 Access</span>
+        </div>
+
+        <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(255,87,34,0.3);">
+            <p style="color: #666; font-size: 0.7rem; margin: 0;">
+                <i class="fas fa-shield-alt"></i> 500+ Active Members · Transform Today
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-gym-trainer:hover, .btn-gym-user:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(255,87,34,0.4);
+    }
+
+    @keyframes pulse {
+        0% { opacity: 0.8; }
+        100% { opacity: 1; text-shadow: 0 0 10px rgba(255,87,34,0.5); }
+    }
+
+    .fa-dumbbell {
+        animation: pulse 1.5s infinite alternate;
+    }
+</style>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 
 {% endblock %}

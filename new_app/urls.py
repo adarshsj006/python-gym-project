@@ -79,8 +79,9 @@ path('progress-chart/', userviews.progress_chart, name='progress_chart'),
 
         path("admin_create_plan/", adminviews.admin_create_plan, name="admin_create_plan"),
         path("created_plan_list/", adminviews.admin_plan_list, name="created_plan_list"),
+    path('membership/delete/<int:pk>/', adminviews.delete_membership_plan, name='delete_membership_plan'),
 
-        path("admin-dashboard/", adminviews.admin_dashboard, name="admindashboard"),
+    path("admin-dashboard/", adminviews.admin_dashboard, name="admindashboard"),
 
 
 
